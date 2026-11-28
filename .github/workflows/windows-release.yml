@@ -5,7 +5,7 @@ on:
       release_tag:
         description: Release whose Windows ZIP should be tested
         required: true
-        default: "v0.7.2"
+        default: "v0.8.0"
 permissions:
   contents: read
 jobs:
@@ -37,8 +37,11 @@ jobs:
           foreach ($file in $files) {
             $env:APPDATA = Join-Path $env:RUNNER_TEMP ("game-test-" + [IO.Path]::GetFileNameWithoutExtension($file))
             New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
-            & $env:GODOT --headless --path . --script $file
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $output = & $env:GODOT --headless --path . --script $file 2>&1
+            $status = $LASTEXITCODE
+            $output | Write-Output
+            if ($status -ne 0) { exit $status }
+            if ($output -match 'SCRIPT ERROR|Parse Error|Compile Error') { throw 'Source test reported a script error' }
           }
       - name: Verify and run actual Windows release
         shell: pwsh
@@ -48,10 +51,10 @@ jobs:
         run: |
           $package = Join-Path $env:RUNNER_TEMP 'windows-release'
           New-Item -ItemType Directory -Force $package | Out-Null
-          gh release download $env:RELEASE_TAG --pattern 'TheLastPocket-0.7.2-windows-x86_64.zip' --pattern 'SHA256SUMS-0.7.2' --dir $package
+          gh release download $env:RELEASE_TAG --pattern 'TheLastPocket-0.8.0-windows-x86_64.zip' --pattern 'SHA256SUMS-0.8.0' --dir $package
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $archive = Join-Path $package 'TheLastPocket-0.7.2-windows-x86_64.zip'
-          $line = Get-Content (Join-Path $package 'SHA256SUMS-0.7.2') | Where-Object { $_.Trim().EndsWith('TheLastPocket-0.7.2-windows-x86_64.zip') }
+          $archive = Join-Path $package 'TheLastPocket-0.8.0-windows-x86_64.zip'
+          $line = Get-Content (Join-Path $package 'SHA256SUMS-0.8.0') | Where-Object { $_.Trim().EndsWith('TheLastPocket-0.8.0-windows-x86_64.zip') }
           $expected = ($line -split '\s+')[0]
           if (!$expected -or (Get-FileHash $archive -Algorithm SHA256).Hash -ne $expected) { throw 'Release checksum mismatch' }
           Expand-Archive $archive "$package/game"
@@ -68,3 +71,13 @@ jobs:
           Write-Output $errors
           if ($process.ExitCode -ne 0) { throw "Packaged game exited with $($process.ExitCode)" }
           if ($errors -match 'SCRIPT ERROR|Parse Error|Failed loading resource|Cannot open file') { throw 'Packaged game reported missing resources or script errors' }
+
+          python tools/test-lan-packaged.py $exe.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Independent Windows LAN peers
+        shell: pwsh
+        run: |
+          python tools/test-lan.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/test-lan-connections.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

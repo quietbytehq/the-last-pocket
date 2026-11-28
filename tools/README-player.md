@@ -24,13 +24,13 @@ The championship has twelve rivals in each rank: Amateur, Professional, Master a
 - H: help. Escape: pause. F11: fullscreen. F3: FPS.
 - M: effects. N: music.
 
-Tournament progress is never saved automatically. Choose Save tournament from Pause, an introduction or a result card, then choose one of ten slots. Each slot shows the player name and local date/time. Overwriting asks you to click again. Load tournament opens a chosen save; a live frame starts paused until Resume play. A shot in motion can be saved and restored exactly. Old automatic saves are ignored.
+Tournament progress is never saved automatically. Choose Save tournament from Pause, an introduction or a result card, then choose one of ten slots. Each slot shows the player name and local date/time. Overwriting asks you to click again. Load saved game opens a chosen save; a live frame starts paused until Resume play. A shot in motion can be saved and restored exactly. Old automatic saves are ignored.
 
 Local play has ten modes. Versus AI offers sequential championships in all nine competitive game types. These use the club rules and simplifications described in RULES.md, rather than a complete tournament-referee implementation.
 
 Original stereo impact placeholders are included. Put your personal MP3 effects and music in the `audio` subfolder, using the filenames in AUDIO_BRIEF.md, and restart. The supplied two-minute stereo hotel-lobby track is included. Gameplay is designed for calm hotel-lobby lounge music. Music and SFX have separate icons and Pause switches, plus N / M shortcuts.
 
-The Last Pocket 0.7.2 by QuietByte. All game types use matching detailed table artwork, a fixed overhead view and larger arcade balls, with live 3D balls, cue, shadows and interactive physics. Carom and three-cushion use pocketless tables in the same four tournament finishes.
+The Last Pocket 0.8.0 by QuietByte. All game types use matching detailed table artwork, a fixed overhead view and larger arcade balls, with live 3D balls, cue, shadows and interactive physics. Carom and three-cushion use pocketless tables in the same four tournament finishes.
 
 QuietByte · hello@quietbytehq.uk
 
@@ -59,4 +59,10 @@ The title now shows the hero and rival cast together. Beat all 48 rivals to see 
 
 Version 0.7.1 adds the AI game-type grid. Select a competitive game, enter your name and start the Amateur tour; no rank or opponent selection is needed. Practice is disabled in AI because it is free play without an opponent. Saved tournaments remember their game; older 8-ball saves still load as 8-ball. Local records and save rows show the game type. The existing online board remains 8-ball only; other championship types do not post to that board.
 
-Version 0.7.2 uses consistent ball sizes and table framing in all ten modes. Existing manual saves retain their original geometry until the next frame starts.
+Version 0.8.0 uses consistent ball sizes and table framing in all ten modes. Existing manual saves retain their original geometry until the next frame starts.
+
+## LAN multiplayer preview
+
+Create your local profile, then choose Play On LAN. One computer hosts and the other discovers the table or joins by IPv4. Both confirm Ready; the host chooses the game and starts. Both players must confirm Resume after a shared pause. The host freezes a disconnected guest's frame for one minute. There is no automatic LAN save and LAN results do not enter AI championship scores. The two computers need the same version.
+
+Default UDP ports: game 28772, discovery 28773. Permit the relevant UDP flow and return traffic on the trusted network; use manual IP across routed VLANs. See docs/LAN_MULTIPLAYER.md for profiles, firewall guidance, recovery limits and VLAN troubleshooting. LAN verification on real separate computers and routed VLANs is pending.

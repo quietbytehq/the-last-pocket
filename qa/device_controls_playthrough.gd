@@ -30,7 +30,7 @@ func run():
  for i in range(12):
   var focused=viewport.gui_get_focus_owner()
   if focused is Button and focused.text.contains("START AMATEUR TOUR"):break
-  pad(JOY_BUTTON_DPAD_LEFT if focused is Button and focused.text.contains("LOAD TOURNAMENT") else JOY_BUTTON_DPAD_DOWN);await frames(2)
+  pad(JOY_BUTTON_DPAD_LEFT if focused is Button and focused.text.contains("LOAD SAVED GAME") else JOY_BUTTON_DPAD_DOWN);await frames(2)
  pad(JOY_BUTTON_A);await frames(4)
  check(game.state=="intro","Gamepad enters championship without mouse")
  pad(JOY_BUTTON_A);await frames(4)

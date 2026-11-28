@@ -42,10 +42,7 @@ func tick(game,dt: float):
   if english.length()>0.05:game.spin=english.limit_length(1.0)
 func confirm(game):
  if game.rules.ball_in_hand:
-  if game.rules.is_placement_legal(game.placements,game.sim):
-   game.sim.place(game.rules.cue_id(),game.placements);game.rules.ball_in_hand=false;game.rules.baulk_only=false
-   game.rules.message="Cue ball placed · aim, set power, then shoot."
-  else:game.rules.message="Choose a clear legal cue-ball position."
+  game.place_cue(game.placements)
  else:game.strike()
 func cycle_ball(game):
  var choice=game.ui.call_choice

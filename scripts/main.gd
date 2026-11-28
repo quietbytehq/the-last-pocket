@@ -1,4 +1,15 @@
 extends Node3D
+const Profile=preload("res://scripts/player_profile.gd")
+const LanSession=preload("res://scripts/lan/session.gd")
+const ProfileUI=preload("res://scripts/profile_ui.gd")
+const LanUI=preload("res://scripts/lan/ui.gd")
+var local_second_avatar=1
+var profile=Profile.new()
+var profile_ui
+var lan
+var lan_ui
+var browser=preload("res://scripts/browser.gd").new()
+var browser_opener: Callable=browser.open_url
 const Physics=preload("res://scripts/physics.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Table=preload("res://scripts/table.gd")
@@ -59,6 +70,8 @@ var show_debug := false
 var play_time =0.0
 
 func _ready() -> void:
+ add_child(browser)
+ browser.failed.connect(func():ui.global_browser_error("Could not open your browser. Visit https://lastpocket.quietbytehq.uk"))
  qa_mode="--self-test" in OS.get_cmdline_user_args()
  Engine.max_fps=60
  DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -68,6 +81,7 @@ func _ready() -> void:
   if not connected:
    controls.clear()
    if controls.mode=="gamepad":pause_play())
+ if not qa_mode:profile.load_profile()
  pointer_position=get_viewport().get_mouse_position()
  DisplayServer.window_set_title("The Last Pocket")
  table=Table.new();add_child(table)
@@ -75,7 +89,10 @@ func _ready() -> void:
  ui=Overlay.new();ui.game=self;layer.add_child(ui)
  if not qa_mode: _load_settings()
  _load_audio()
- ui.name_one.text=rules.names[0];ui.name_two.text=rules.names[1]
+ lan=LanSession.new();lan.name="LanSession";lan.game=self;add_child(lan)
+ profile_ui=ProfileUI.new();profile_ui.game=self;profile_ui.ui=ui;ui.add_child(profile_ui)
+ lan_ui=LanUI.new();lan_ui.game=self;lan_ui.ui=ui;ui.add_child(lan_ui)
+ ui.name_one.text=profile.nickname if not profile.nickname.is_empty() else rules.names[0];ui.name_two.text=rules.names[1]
  rules.configure(0,sim);table.configure(sim,rules);ui.prime_ball_badges();ui.refresh_calls()
  get_viewport().size_changed.connect(func():table._position_camera();_apply_render_scale())
  _apply_render_scale()
@@ -84,6 +101,9 @@ func _ready() -> void:
  if qa_mode:
   var checker=load("res://scripts/runtime_check.gd").new()
   add_child(checker)
+ for argument in OS.get_cmdline_user_args():
+  if argument.begins_with("--lan-smoke-host=") or argument.begins_with("--lan-smoke-guest="):
+   var smoke=load("res://scripts/lan/runtime_smoke.gd").new();smoke.game=self;add_child(smoke);break
 
 func start_match(mode: int) -> void:
  _invalidate_ai()
@@ -100,6 +120,7 @@ func start_match(mode: int) -> void:
  _play_sound("start")
 
 func _physics_process(dt: float) -> void:
+ if lan!=null and lan.active() and not lan.is_host:return
  if state!="rolling": return
  sim.step(dt)
  if not sim.is_moving():
@@ -109,15 +130,19 @@ func _physics_process(dt: float) -> void:
     if pot.id!=rules.cue_id():pocketed_by[rules.player].append(pot.id)
    for ledger in pocketed_by:
     while ledger.size()>512:ledger.pop_front()
-   rules.resolve(sim,before);aim_locked=false;state="aim";stationary_time=0;spin=Vector2.ZERO;ui.refresh_calls()
+   rules.resolve(sim,before)
+   if lan!=null and lan.active():lan.turn+=1
+   aim_locked=false;state="aim";stationary_time=0;spin=Vector2.ZERO;ui.refresh_calls()
    if rules.match_over:_match_finished()
    elif "FOUL" in rules.message:_play_sound("foul")
+   if lan!=null and lan.active() and lan.is_host:lan.publish()
  else: stationary_time=0
  var events: Array=sim.collisions.duplicate();sim.collisions.clear()
  var handled =0
  for event in events:
   if handled>=4: break
   _play_sound(event.kind,clampf(event.speed/2.5,0.12,0.9),event.p.x/sim.half_size.x)
+  if lan!=null and lan.active() and lan.is_host:lan.collect_sound(event)
   handled+=1
 
 func _process(dt: float) -> void:
@@ -127,7 +152,7 @@ func _process(dt: float) -> void:
  if state!="menu" and state!="paused":
   frame_times.append(dt)
   if frame_times.size()>3600: frame_times.pop_front()
- if state in ["aim","intro","result"]:
+ if state in ["aim","intro","result"] and not (lan!=null and lan.active() and not lan.is_host):
   for b in sim.balls:
    if not b.active: b.fall=minf(1.0,b.fall+dt/Physics.DROP_DURATION)
  table.sync(dt)
@@ -148,6 +173,8 @@ func _process(dt: float) -> void:
   if power_drag:
    power=clampf((680-(ui.get_global_transform().affine_inverse()*pointer_position).y)/466.0,0.03,1.0)
   if spin_drag: spin=(((ui.get_global_transform().affine_inverse()*pointer_position)-Vector2(1534,836))/30.0).limit_length(1.0)
+  table.update_aim(aim,power,true,rules.ball_in_hand,placements)
+ elif state=="aim" and lan!=null and lan.active():
   table.update_aim(aim,power,true,rules.ball_in_hand,placements)
  elif state=="aim" and not human_turn() and not ai_result.is_empty() and ai_result.has("aim"):
   table.update_aim(ai_result.aim,ai_result.power,true);table.guide.visible=false
@@ -197,6 +224,10 @@ func _input(event: InputEvent) -> void:
   charging=false;get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
+ if state=="menu" and ui.menu_page=="profile" and event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+  profile_ui.handle_back();return
+ if state=="menu" and ui.menu_page=="lan" and event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+  lan_ui.back();return
  if ui.share_shade.visible:
   if event is InputEventKey and event.pressed and not event.echo:
    if event.keycode==KEY_F2:ui.toggle_online_choice()
@@ -272,10 +303,7 @@ func _unhandled_input(event: InputEvent) -> void:
   if local.y<145 or local.y>760: return
   var p: Vector2=table.screen_to_table(event.position)
   if rules.ball_in_hand:
-   if rules.is_placement_legal(p,sim):
-    sim.place(rules.cue_id(),p);rules.ball_in_hand=false;rules.baulk_only=false
-    rules.message="%s · aim, set power, then press SPACE to shoot" % rules.names[rules.player]
-   else: rules.message="Choose a clear legal position%s" % (" inside the D" if rules.is_snooker() else " on the cloth")
+   place_cue(p)
    return
   if sim.pocketed_table:
    for k in range(sim.pockets().size()):
@@ -290,6 +318,8 @@ func _notification(what: int) -> void:
   controls.clear();charging=false;power_drag=false;spin_drag=false
 
 func _pad_pressed(button: int) -> void:
+ if button==JOY_BUTTON_B and state=="menu" and ui.menu_page=="profile":profile_ui.handle_back();return
+ if button==JOY_BUTTON_B and state=="menu" and ui.menu_page=="lan":lan_ui.back();return
  if ui.share_shade.visible:
   if button==JOY_BUTTON_B:ui.finish_share(true)
   elif button==JOY_BUTTON_X:ui.toggle_online_choice()
@@ -335,10 +365,14 @@ func shot_call_prompt() -> String:
 
 func select_pocket(index: int) -> void:
  if state!="aim" or not human_turn() or not sim.pocketed_table or index<0 or index>5:return
+ if lan!=null and lan.active() and not lan.applying:
+  lan.command("pocket",{"id":index});return
  rules.called_pocket=index
  rules.message="Pocket %d called · adjust your aim and power, then shoot." % (index+1)
 
 func strike(from_ai: bool=false) -> void:
+ if lan!=null and lan.active() and not lan.applying:
+  lan.command("shoot",{"view":lan_view(),"ball":rules.called_ball,"pocket":rules.called_pocket,"colour":rules.nominated});return
  if not from_ai and not human_turn():return
  if state!="aim" or rules.ball_in_hand or rules.match_over: return
  var requirement=shot_call_prompt()
@@ -351,16 +385,19 @@ func strike(from_ai: bool=false) -> void:
  _play_sound("cue",0.3+power*0.6,sim.ball(rules.cue_id()).p.x/sim.half_size.x)
 
 func open_menu() -> void:
+ if lan!=null and lan.active():lan_ui.back();return
  _invalidate_ai();_stop_spoken()
  state="menu";charging=false;power_drag=false;spin_drag=false;ui.help_panel.visible=false
  ui.show_hub();_music_context()
 func pause_play() -> void:
+ if lan!=null and lan.active():lan.pause();return
  if state not in ["aim","rolling"]:return
  controls.clear()
  pause_origin=state;state="paused"
  charging=false;power_drag=false;spin_drag=false;ui.help_panel.visible=false
 
 func resume_play() -> void:
+ if lan!=null and lan.active():lan.vote_resume();return
  if state!="paused":return
  state=pause_origin if pause_origin in ["aim","rolling"] else "aim"
  ui.help_panel.visible=false
@@ -448,6 +485,7 @@ func _load_settings() -> void:
  if not high_quality:
   high_quality=true;toggle_quality()
 func quit_game() -> void:
+ if lan!=null:lan.leave("The other player closed the game.")
  if quitting: return
  quitting=true
  _save_settings()
@@ -468,6 +506,7 @@ func _stop_audio() -> void:
    AudioServer.remove_bus(index)
 
 func prepare_to_close() -> void:
+ if lan!=null:lan.leave("Session closed.")
  _join_ai()
  _stop_audio()
  # Allow the audio mixer to release playback references before engine teardown.
@@ -660,12 +699,15 @@ func _valid_manual_snapshot(data: Dictionary) -> bool:
  return true
 
 func human_turn() -> bool:
+ if lan!=null and lan.active():return lan.phase=="playing" and rules.player==lan.own_slot()
  return not (campaign.kind in ["ai","tournament"] and rules.player==1)
 func start_local(mode: int):
+ if lan!=null and lan.phase!="idle":lan.leave("Switched to local play.")
  _close_previous_run()
  campaign.kind="local";campaign.phase="playing";campaign.finished=false
  start_match(mode);_music_context()
 func launch_tournament(player_name: String,mode: int=0):
+ if lan!=null and lan.phase!="idle":lan.leave("Switched to AI play.")
  if mode<0 or mode>8:return
  _close_previous_run()
  ai_mode=mode;campaign.start_tournament(player_name,mode);_start_ai_frame()
@@ -681,6 +723,8 @@ func begin_frame():
  if state!="intro":return
  state="aim";campaign.phase="playing";_stop_spoken();_play_sound("ui_confirm");_play_sound("voice_hero_start",0.8);_music_context()
 func _match_finished():
+ if lan!=null and lan.active():
+  state="result";_invalidate_ai();lan.finished();_music_context();_play_sound("match_win" if rules.winner==lan.own_slot() else "match_lose");return
  _invalidate_ai();campaign.finish_frame(rules.winner==0);state="result"
  if campaign.kind=="tournament" and campaign.finished:_record_run()
  ui.show_result();_music_context()
@@ -691,6 +735,7 @@ func _match_finished():
  else:_play_sound("voice_hero_win" if rules.winner==0 else "voice_hero_lose",0.8)
  if campaign.kind=="tournament" and campaign.finished and campaign.wins==48:_play_sound("tournament_win")
 func result_primary():
+ if lan!=null and lan.active():lan.rematch();return
  if state!="result":return
  if ui.champion_reveal:
   ui.champion_reveal=false;return
@@ -708,6 +753,7 @@ func result_primary():
   if campaign.kind=="ai":campaign.phase="intro";_start_ai_frame()
   else:start_local(rules.mode)
 func end_tournament():
+ if lan!=null and lan.active():lan_ui.back();return
  _prepare_score_offer()
  var was_tournament=campaign.kind=="tournament"
  if campaign.kind=="tournament" and not campaign.finished:
@@ -725,6 +771,7 @@ func _join_ai():
  if ai_thread!=null and ai_thread.is_started():ai_thread.wait_to_finish()
  ai_thread=null;ai_result.clear()
 func _tick_ai(dt: float):
+ if campaign.kind not in ["ai","tournament"]:return
  if ai_thread!=null and ai_thread.is_started() and not ai_thread.is_alive():
   var result=ai_thread.wait_to_finish();ai_thread=null
   if thread_generation==ai_generation and result is Dictionary:ai_result=result
@@ -775,6 +822,31 @@ func _prepare_score_offer():
  if campaign.kind=="tournament" and campaign.game_mode==0 and OnlineScores.qualifying(campaign.points):
   score_offer={"name":campaign.human_name,"points":campaign.points,"champion":campaign.wins==48}
 func finish_online_share(player_name: String,local_only: bool):
+ if campaign.kind=="lan":score_offer={};return
  if not local_only and online_enabled and not score_offer.is_empty() and not qa_mode:
   OnlineScores.submit(self,player_name,int(score_offer.points),bool(score_offer.champion),online_endpoint)
  score_offer={}
+
+func lan_view() -> Dictionary:
+ return {"aim":aim,"power":power,"spin":spin,"placement":placements,"locked":aim_locked}
+
+func place_cue(point: Vector2) -> bool:
+ if state!="aim" or not human_turn() or not rules.ball_in_hand:return false
+ if lan!=null and lan.active() and not lan.applying:return lan.command("place",{"point":point})
+ if not point.is_finite() or not rules.is_placement_legal(point,sim):
+  rules.message="Choose a clear legal cue-ball position.";return false
+ if not sim.place(rules.cue_id(),point):return false
+ rules.ball_in_hand=false;rules.baulk_only=false
+ rules.message="Cue ball placed · aim, set power, then shoot."
+ return true
+
+func select_ball(id: int):
+ if state!="aim" or not human_turn():return
+ if lan!=null and lan.active() and not lan.applying:lan.command("ball",{"id":id});return
+ if rules.is_snooker():rules.nominated=id
+ else:rules.called_ball=id
+
+func open_global_scores() -> Error:
+ var result: Error=browser_opener.call("https://lastpocket.quietbytehq.uk")
+ if result!=OK:ui.global_browser_error("Could not open your browser. Visit https://lastpocket.quietbytehq.uk")
+ return result

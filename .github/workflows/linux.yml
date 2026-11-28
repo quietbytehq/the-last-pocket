@@ -29,8 +29,14 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Run isolated source checks
         run: tools/test.sh
+      - name: Independent LAN peers
+        run: |
+          python3 tools/test-lan.py
+          python3 tools/test-lan-connections.py
       - name: Export Linux x86-64
         run: tools/build-linux.sh
+      - name: Exported Linux LAN check
+        run: python3 tools/test-lan-packaged.py build/TheLastPocket/TheLastPocket.x86_64
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: TheLastPocket-linux-x86_64

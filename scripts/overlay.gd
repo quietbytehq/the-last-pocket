@@ -90,6 +90,7 @@ var call_choice: OptionButton
 var selected_mode = 0
 var mode_buttons: Array[Button]=[]
 var name_one: LineEdit
+var local_avatar: OptionButton
 var name_two: LineEdit
 var active_hint = ""
 var mode_note: Label
@@ -149,7 +150,7 @@ func _process(_dt: float) -> void:
  _front_update()
  if share_shade.visible:move_child(share_shade,get_child_count()-1)
  _sync_profiles()
- settings.visible=game.state=="paused"
+ settings.visible=game.state=="paused" and not (game.lan!=null and game.lan.active())
  save_shade.visible=game.state=="saves"
  save_game_button.disabled=game.campaign.kind!="tournament"
  quality_button.text="Visuals\n"+("High quality" if game.high_quality else "Smooth performance")
@@ -166,7 +167,7 @@ func _process(_dt: float) -> void:
  call_choice.focus_mode=Control.FOCUS_NONE
  call_choice.visible=game.state in ["aim","rolling"] and (game.rules.is_snooker() and game.rules.phase=="colour" or game.rules.mode in [2,3])
  var signature=hash([vp,game.state,game.rules.names,game.rules.player,game.rules.scores,
-  game.rules.mode,game.rules.groups,game.rules.message,game.rules.target_text(game.sim),
+  game.rules.mode,game.rules.groups,game.rules.message,game.lan.phase if game.lan!=null else "",game.rules.target_text(game.sim),
   game.rules.remaining_group(game.sim,0),game.rules.remaining_group(game.sim,1),
   game.rules.called_pocket,game.rules.ball_in_hand,game.rules.match_over,
   game.controls.mode,game.power,game.spin,game.aim_locked,game.pocketed_by,game.table.camera.transform,game.show_debug,
@@ -220,7 +221,12 @@ func _make_menu() -> void:
  mode_note=_label("",Vector2(36,447),14,menu,DIM)
  _label("PLAYER ONE",Vector2(36,474),15,menu,DIM);_label("PLAYER TWO",Vector2(430,474),15,menu,DIM)
  name_one=LineEdit.new();name_one.position=Vector2(35,502);name_one.size=Vector2(380,42);name_one.text="PLAYER 1";name_one.max_length=18;menu.add_child(name_one)
- name_two=LineEdit.new();name_two.position=Vector2(430,502);name_two.size=Vector2(380,42);name_two.text="PLAYER 2";name_two.max_length=18;menu.add_child(name_two)
+ name_two=LineEdit.new();name_two.position=Vector2(430,502);name_two.size=Vector2(266,42);name_two.text="PLAYER 2";name_two.max_length=18;menu.add_child(name_two)
+ local_avatar=OptionButton.new();local_avatar.position=Vector2(710,498);local_avatar.size=Vector2(100,52);local_avatar.add_theme_constant_override("icon_max_width",42)
+ for id in range(game.Profile.AVATARS):
+  var portrait=game.Profile.new();portrait.avatar_id=id
+  local_avatar.add_icon_item(portrait.texture(),str(id+1),id)
+ local_avatar.select(game.local_second_avatar);local_avatar.item_selected.connect(func(index):game.local_second_avatar=index;profile_stamp="");menu.add_child(local_avatar)
  _button("PLAY MATCH",Vector2(35,570),Vector2(500,63),func():
   game.rules.names=[name_one.text.strip_edges() if name_one.text.strip_edges()!="" else "PLAYER 1",name_two.text.strip_edges() if name_two.text.strip_edges()!="" else "PLAYER 2"]
   game.start_local(selected_mode),menu)
@@ -241,7 +247,7 @@ func _make_settings() -> void:
  resume.name="ResumePlay";resume.tooltip_text="Resume the paused match [Esc]"
  save_game_button=_wood_button("Save tournament","save",Vector2(30,242),Vector2(290,70),func():show_saves("save"),settings)
  save_game_button.tooltip_text="Save this AI tournament to one of ten slots. Local matches are not saved."
- _wood_button("Load tournament","chart",Vector2(340,242),Vector2(290,70),func():show_saves("load"),settings)
+ _wood_button("Load saved game","chart",Vector2(340,242),Vector2(290,70),func():show_saves("load"),settings)
  music_button=_wood_button("Music","music",Vector2(30,330),Vector2(290,80),func():game.toggle_music(),settings)
  sound_button=_wood_button("Sound effects","sound",Vector2(340,330),Vector2(290,80),func():game.toggle_sound(),settings)
  quality_button=_wood_button("Visuals","settings",Vector2(30,428),Vector2(290,80),func():game.toggle_quality(),settings)
@@ -257,7 +263,7 @@ func _make_saves() -> void:
  save_shade=ColorRect.new();save_shade.size=Vector2(1600,900);save_shade.color=Color(0.008,0.013,0.014,0.92);save_shade.z_index=70;add_child(save_shade);save_shade.visible=false
  save_panel=_panel(Vector2(200,55),Vector2(1200,790));save_panel.reparent(save_shade);save_panel.position=Vector2(200,55)
  _wood_surface(Vector2.ZERO,Vector2(1200,790),save_panel,0.24)
- save_heading=_label("LOAD TOURNAMENT",Vector2(36,24),32,save_panel,GOLD);save_heading.add_theme_font_override("font",bold)
+ save_heading=_label("LOAD SAVED GAME",Vector2(36,24),32,save_panel,GOLD);save_heading.add_theme_font_override("font",bold)
  _wrapped("Ten separate slots. Each save records the player and local date/time. Progress is never saved automatically.",Vector2(38,78),Vector2(1110,45),18,save_panel,DIM)
  for index in range(game.SAVE_SLOTS):
   var slot=index
@@ -271,7 +277,7 @@ func show_saves(mode: String) -> void:
  if game.state=="saves":return
  save_return=game.state;save_return_page=menu_page;save_mode=mode;pending_slot=-1
  game.charging=false;game.power_drag=false;game.spin_drag=false;game.state="saves";help_panel.visible=false
- save_heading.text="SAVE TOURNAMENT" if mode=="save" else "LOAD TOURNAMENT"
+ save_heading.text="SAVE TOURNAMENT" if mode=="save" else "LOAD SAVED GAME"
  save_status.text="Choose an empty slot, or select an existing save to replace it." if mode=="save" else "Choose a saved tournament. Active frames open paused."
  _refresh_slots()
 
@@ -323,21 +329,23 @@ H: help · Escape: pause · F11: fullscreen · M: effects · N: music · F3: FPS
 Club rules: RULES.md. Local players share the controls.",Vector2(35,80),19,help_panel,LIGHT)
  _button("BACK TO TABLE",Vector2(35,510),Vector2(910,50),func():help_panel.visible=false,help_panel)
 
-func refresh_calls() -> void:
+func refresh_calls(reset_selection: bool=true) -> void:
  call_choice.clear()
  if game.rules.is_snooker():
   for id in range(2,8):
    call_choice.add_item(["","","Yellow · 2","Green · 3","Brown · 4","Blue · 5","Pink · 6","Black · 7"][id],id)
   call_choice.select(clampi(game.rules.nominated-2,0,5))
  else:
-  game.rules.called_ball=-1
+  if reset_selection:game.rules.called_ball=-1
   call_choice.add_item("Call a ball",-1)
   for b in game.sim.balls:
    if b.active and b.id>0: call_choice.add_item("Ball %d" % b.id,b.id)
+  if not reset_selection:
+   for index in range(call_choice.item_count):
+    if call_choice.get_item_id(index)==game.rules.called_ball:call_choice.select(index);break
 func _call_selected(index: int) -> void:
  var id =call_choice.get_item_id(index)
- if game.rules.is_snooker(): game.rules.nominated=id
- else: game.rules.called_ball=id
+ game.select_ball(id)
 
 func _club_text(text: String,point: Vector2,font_size: int,color: Color=LIGHT) -> void:
  draw_string(bold,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,color)
@@ -366,7 +374,7 @@ func _draw() -> void:
   var fitted=fit_player_name(game.rules.names[index],name_width)
   draw_string(bold,name_at,fitted.text,HORIZONTAL_ALIGNMENT_LEFT,name_width,fitted.size,LIGHT)
   if active:
-   draw_string(bold,name_at+Vector2(0,24),("LINING UP" if index==1 and game.campaign.kind!="local" else "YOUR TURN") if game.state!="rolling" else "AT THE TABLE",HORIZONTAL_ALIGNMENT_LEFT,-1,12,GOLD)
+   draw_string(bold,name_at+Vector2(0,24),("YOUR TURN" if game.human_turn() else "OPPONENT’S TURN") if game.state!="rolling" else "AT THE TABLE",HORIZONTAL_ALIGNMENT_LEFT,-1,12,GOLD)
    draw_line(name_at+Vector2(0,36),name_at+Vector2(name_width,36),GOLD,2)
   _ball_collection(index,Vector2(300,20) if index==0 else Vector2(1270,20))
   if game.rules.mode in [3,5,6,7,8]:_club_text(str(game.rules.scores[index]),name_at+Vector2(name_width-38,47),18,GOLD)
@@ -374,7 +382,7 @@ func _draw() -> void:
  _power_meter();_spin_ball()
  draw_line(Vector2(550,858),Vector2(650,858),Color("8d7b58"),0.8)
  draw_line(Vector2(950,858),Vector2(1050,858),Color("8d7b58"),0.8)
- var context="LOCAL VERSUS" if game.campaign.kind=="local" else "VERSUS AI"
+ var context=("LAN VERSUS · "+("CONNECTED" if game.lan.phase=="playing" else game.lan.phase.to_upper())) if game.campaign.kind=="lan" else "LOCAL VERSUS" if game.campaign.kind=="local" else "VERSUS AI"
  if game.campaign.kind=="tournament":context="%s  /  RIVAL %02d OF 12" % [game.Campaign.TIERS[game.campaign.tier()].to_upper(),game.campaign.rival_index%12+1]
  _center_text(context,800,864,18,Color("cbbd9d"))
  if game.campaign.kind=="tournament":
@@ -523,11 +531,13 @@ func _make_frontend():
  hub_page=Control.new();front.add_child(hub_page)
  _label("YOUR NEXT FRAME",Vector2(940,150),36,hub_page,GOLD)
  _label("Choose your company.",Vector2(943,207),21,hub_page,LIGHT)
- _icon_button("  LOCAL VERSUS", "players",Vector2(940,285),Vector2(470,76),func():show_setup(),hub_page)
- _icon_button("  VERSUS AI", "ai",Vector2(940,378),Vector2(470,76),show_ai,hub_page)
- _icon_button("  TOP TEN", "chart",Vector2(940,485),Vector2(228,55),show_board,hub_page)
- _icon_button("  QUIT", "close",Vector2(1183,485),Vector2(227,55),func():game.quit_game(),hub_page)
- _icon_button("  LOAD TOURNAMENT","chart",Vector2(940,562),Vector2(470,53),func():show_saves("load"),hub_page)
+ _icon_button("  PLAY LOCALLY", "players",Vector2(940,285),Vector2(470,76),func():show_setup(),hub_page)
+ _icon_button("  PLAY WITH AI", "ai",Vector2(940,378),Vector2(470,76),show_ai,hub_page)
+ _icon_button("  PLAY ON LAN","players",Vector2(940,471),Vector2(470,76),func():game.lan_ui.open(),hub_page)
+ _icon_button("  TOP TEN", "chart",Vector2(940,565),Vector2(228,55),show_board,hub_page)
+ _icon_button("  QUIT", "close",Vector2(1183,565),Vector2(227,55),func():game.quit_game(),hub_page)
+ _icon_button("  LOAD SAVED GAME","chart",Vector2(940,632),Vector2(470,53),func():show_saves("load"),hub_page)
+ _icon_button("  EDIT PROFILE","players",Vector2(940,702),Vector2(470,48),func():game.profile_ui.open(),hub_page)
  ai_page=_page_panel(Vector2(290,55),Vector2(1020,790))
  var ai_heading=_label("VERSUS AI · CHOOSE YOUR GAME",Vector2(36,25),30,ai_page,GOLD);ai_heading.add_theme_font_override("font",bold)
  _icon_button(" BACK","back",Vector2(840,23),Vector2(144,43),show_hub,ai_page)
@@ -541,7 +551,7 @@ func _make_frontend():
  _label("YOUR NAME",Vector2(38,505),14,ai_page,DIM)
  ai_name=LineEdit.new();ai_name.position=Vector2(36,535);ai_name.size=Vector2(944,50);ai_name.max_length=18;ai_name.text="PLAYER 1";ai_page.add_child(ai_name)
  _icon_button("  START AMATEUR TOUR","trophy",Vector2(36,605),Vector2(595,60),func():game.launch_tournament(ai_name.text,selected_ai_mode),ai_page)
- _icon_button("  LOAD TOURNAMENT","chart",Vector2(653,605),Vector2(327,60),func():show_saves("load"),ai_page)
+ _icon_button("  LOAD SAVED GAME","chart",Vector2(653,605),Vector2(327,60),func():show_saves("load"),ai_page)
  _wrapped("Ten manual save slots · Three retry diamonds · Future rivals stay hidden.
 Global ranking covers 8-ball championships; other game types keep local records.",Vector2(38,699),Vector2(944,60),17,ai_page,DIM)
  _select_ai_mode(0)
@@ -577,7 +587,7 @@ Global ranking covers 8-ball championships; other game types keep local records.
   board_wins.append(_label("",Vector2(560,177+i*43),22,board_panel,DIM))
   board_points.append(_label("",Vector2(695,177+i*43),22,board_panel,GOLD))
  _icon_button(" BACK","back",Vector2(45,665),Vector2(400,48),show_hub,board_panel)
- _icon_button(" GLOBAL TOP 100","chart",Vector2(475,665),Vector2(400,48),func():OS.shell_open("https://"+game.OnlineScores.SITE),board_panel)
+ _icon_button(" GLOBAL TOP 100","chart",Vector2(475,665),Vector2(400,48),func():game.open_global_scores(),board_panel)
  front.move_child(front_music,front.get_child_count()-1);front.move_child(front_effects,front.get_child_count()-1)
 func _front_update():
  front.visible=game.state in ["title","menu","intro","result","journey"]
@@ -588,7 +598,7 @@ func _front_update():
  ai_page.visible=game.state=="menu" and menu_page=="ai"
  board_panel.visible=game.state=="menu" and menu_page=="board"
  journey_panel.visible=game.state=="journey"
- intro_panel.visible=game.state=="intro";result_panel.visible=game.state=="result" and not champion_reveal
+ intro_panel.visible=game.state=="intro";result_panel.visible=game.state=="result" and not champion_reveal and game.campaign.kind!="lan"
  champion_page.visible=game.state=="result" and champion_reveal
  champion_page.modulate.a=minf(1.0,champion_time/0.8)
  intro_save.visible=game.campaign.kind=="tournament";result_save.visible=game.campaign.kind=="tournament"
@@ -599,6 +609,8 @@ func _front_update():
  # The setup panel predates the hero backdrop and must draw in front of it.
  if menu.visible:move_child(menu,get_child_count()-1)
 func show_hub():
+ if game.profile_ui!=null and game.profile.nickname.is_empty() and not game.qa_mode and not game.get_meta("skip_title",false):
+  game.profile_ui.open(true);return
  game.state="menu";menu_page="hub";game._play_sound("ui_back",0.3)
 func show_setup():
  game.state="menu";menu_page="setup";play_kind="local"
@@ -712,12 +724,18 @@ void fragment(){vec4 c=texture(TEXTURE,UV);float a=1.0-smoothstep(0.47,0.5,lengt
 func _sync_profiles():
  var visible_now=game.state in ["aim","rolling","paused"] or (game.state=="title" and game.prewarm_frames>0)
  for panel in profile_panels:panel.visible=visible_now
- var stamp=str([game.campaign.kind,game.campaign.rival_index,game.rules.player,game.state])
+ var stamp=str([game.campaign.kind,game.campaign.rival_index,game.rules.player,game.state,game.profile.revision,game.lan.profiles if game.lan!=null and game.lan.active() else []])
  if stamp==profile_stamp:return
  profile_stamp=stamp
- profile_images[0].texture=_face()
+ profile_images[0].texture=game.profile.texture() if not game.profile.nickname.is_empty() else _face()
  profile_images[1].texture=_face(game.campaign.rival()) if game.campaign.kind=="tournament" else _face()
- profile_images[1].flip_h=game.campaign.kind=="local"
+ profile_images[1].flip_h=game.campaign.kind=="local" and game.profile.nickname.is_empty()
+ if game.campaign.kind=="local":
+  var local_profile=game.Profile.new();local_profile.avatar_id=game.local_second_avatar;profile_images[1].texture=local_profile.texture();profile_images[1].flip_h=false
+ if game.lan!=null and game.lan.active():
+  for index in range(2):
+   if game.lan.profiles[index]!=null:profile_images[index].texture=game.lan.profiles[index].texture()
+  profile_images[1].flip_h=false
  for i in range(2):
   var style=_style(Color("121c1d"),GOLD if game.rules.player==i else Color("597075"),32)
   style.set_border_width_all(2);profile_panels[i].add_theme_stylebox_override("panel",style)
@@ -767,7 +785,9 @@ func _focus_journey_card(card: Control):
 func input_focus_candidates() -> Array[Control]:
  var candidates: Array[Control]=[]
  var scope: Node=self
- if share_shade.visible:scope=share_panel
+ if game.state=="menu" and menu_page=="profile" and game.profile_ui!=null:scope=game.profile_ui.panel
+ elif game.lan_ui!=null and ((game.state=="menu" and menu_page=="lan") or (game.lan!=null and game.lan.active() and game.state in ["paused","result"])):scope=game.lan_ui.focus_scope()
+ elif share_shade.visible:scope=share_panel
  elif champion_reveal and game.state=="result":scope=champion_page
  elif help_panel.visible:scope=help_panel
  elif game.state=="paused":scope=settings
@@ -853,3 +873,6 @@ func _select_ai_mode(index: int):
  selected_ai_mode=index
  for i in range(ai_mode_buttons.size()):ai_mode_buttons[i].modulate=GOLD if i==index else Color.WHITE
  ai_mode_note.text=game.rules.NOTES[index]+(" · Eligible for the global 8-ball board." if index==0 else " · Local championship records.")
+
+func global_browser_error(message: String):
+ var dialog=AcceptDialog.new();dialog.title="Global Top 100";dialog.dialog_text=message;add_child(dialog);dialog.confirmed.connect(dialog.queue_free);dialog.canceled.connect(dialog.queue_free);dialog.popup_centered(Vector2i(680,180))
