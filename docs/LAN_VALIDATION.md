@@ -60,3 +60,18 @@ on Mesa Intel RPL-P, Performance preset, full render scale. Average pool
 are Linux offscreen real-GPU measurements, not Windows or physical LAN FPS
 claims. Individual frames exceed 16.67 ms; other hardware still needs testing.
 The final native frontend playthrough again passed all 11 checks.
+
+## Native Windows verification
+
+GitHub Windows run 46089537372 passed the same 21 source suites (19,863
+assertions), checksum verification and startup of the downloaded Windows ZIP,
+12 LAN assertions using two instances of that actual Windows executable,
+116 independent-peer assertions across all nine modes, and 21 connection
+edge assertions. Linux GitHub runs 46089450345 and 46089437551 also passed.
+These are independent-process tests on each operating system, not a physical
+Linux-to-Windows network pairing or a routed-VLAN test.
+
+Windows results: https://github.com/quietbytehq/the-last-pocket/actions/runs/46089537372
+Linux results: https://github.com/quietbytehq/the-last-pocket/actions/runs/46089450345
+The 0.8.0 RC1 prerelease is available on its separate feature branch; main and
+the stable 0.7.2 release/Snap remain unchanged pending hardware acceptance.
