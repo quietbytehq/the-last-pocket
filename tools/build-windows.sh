@@ -12,3 +12,5 @@ cp assets/ui/icon.png build/TheLastPocket-Windows/icon.png
 cp assets/audio/music.mp3 build/TheLastPocket-Windows/audio/music.mp3
 cp docs/RIVAL_VOICE_LINES.csv docs/RIVAL_RESULT_VOICE_LINES.csv build/TheLastPocket-Windows/audio/
 cp docs/campaign-art-prompts.json docs/result-art-prompts.json docs/championship-art-prompts.json docs/carom-art-prompts.json build/TheLastPocket-Windows/docs/
+
+cp docs/LAN_MULTIPLAYER.md docs/LAN_VALIDATION.md docs/player-avatar-prompts.json docs/player-avatar-additions-prompts.json build/TheLastPocket-Windows/docs/

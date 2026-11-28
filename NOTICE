@@ -24,3 +24,9 @@ The project owner confirmed public redistribution rights on 14 November 2026.
 Pocketless carom table plates (assets/table/carom_0.png through carom_3.png):
 AI-generated derivatives of the original QuietByte table artwork using built-in
 image_gen, 2026-11-21. Apache-2.0. Prompts: docs/carom-art-prompts.json.
+
+Player profile portraits (assets/characters/players/avatars.png and
+avatars-muslim.png): twelve original AI-generated comic-style characters,
+including two women wearing hijabs and two men in Muslim attire. Apache-2.0.
+Prompts and generation method: docs/player-avatar-prompts.json and
+docs/player-avatar-additions-prompts.json. No existing comic characters used.

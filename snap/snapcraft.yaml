@@ -1,13 +1,14 @@
 name: the-last-pocket
 title: The Last Pocket
 base: core24
-version: '0.7.2'
+version: '0.8.0'
 summary: Pool and snooker with local versus and a 48-rival AI championship
 description: |
   Play ten cue-sports modes on one Linux PC, including 8-ball, 9-ball,
   10-ball, straight pool, blackball, snooker and carom. Share controls with
   a friend or enter a 48-rival AI championship from Amateur to GOAT.
-  Versus AI offers nine competitive game types.
+  Versus AI offers nine competitive game types. LAN play supports two computers
+  with twelve player avatars, custom photos and host-authoritative matches.
   Includes original comic portraits, upgraded tables, three retry diamonds,
   ten manual tournament save slots, local high scores, animated aiming,
   stereo effects and lounge music. Rivals react to wins and losses.
@@ -33,7 +34,7 @@ apps:
   the-last-pocket:
     command: bin/launch-the-last-pocket
     extensions: [gnome]
-    plugs: [audio-playback, joystick, network]
+    plugs: [audio-playback, joystick, network, network-bind]
 parts:
   game:
     plugin: dump

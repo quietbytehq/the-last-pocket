@@ -1,6 +1,6 @@
 # The Last Pocket
 
-A cue-sports game for Linux and Windows with local two-player matches, AI rivals and a 48-rival comic-style championship.
+A cue-sports game for Linux and Windows with same-PC matches, two-computer LAN play, AI rivals and a 48-rival comic-style championship.
 
 ![Actual Linux title screen](docs/title-screen.png)
 
@@ -129,3 +129,9 @@ Version 0.7.1 adds the AI game-type grid. Select a competitive game, enter your 
 Version 0.7.2 standardises ball size, cloth dimensions and camera framing across all ten game types. Snooker racks and colour spots are spaced for the larger arcade balls; rules and markings remain mode-specific. Carom and three-cushion use matching pocketless artwork at all four tournament ranks. Existing saves keep their original frame geometry until the next frame starts, including AI planning and re-saving.
 
 Windows x86-64 downloads are also available for 0.7.2. Extract the ZIP and open `TheLastPocket.exe`; no Godot installation is needed. Requires Windows 10/11 and OpenGL 3.3-compatible graphics. Build with `tools/build-windows.sh` after installing the Windows export templates. See `tools/README-windows.md` for controls and media terms.
+
+## LAN expansion preview
+
+Version 0.8.0 adds player profiles with twelve original portraits and optional custom photos, plus two-computer LAN matches in all nine competitive game types. Choose **Play On LAN** to host or discover/join a table; manual IPv4 is also available. Both players confirm readiness, the host starts the selected game and the host runs the existing physics and referee. Either player can pause; both confirm resume. A disconnected guest has a one-minute reconnect window while the host keeps the frame frozen in memory.
+
+Default UDP ports are 28772 for gameplay and 28773 for discovery, with configurable ports and manual IP for routed VLANs. LAN sessions never enter AI tournament saves or championship leaderboards. Global Top 100 opens in the default browser. See [LAN instructions and troubleshooting](docs/LAN_MULTIPLAYER.md) and [validation scope](docs/LAN_VALIDATION.md). Real two-computer and routed-VLAN checks remain required before promoting the LAN preview as fully verified.
