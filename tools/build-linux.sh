@@ -24,3 +24,4 @@ cp docs/campaign-art-prompts.json docs/result-art-prompts.json docs/championship
 cp assets/audio/music.mp3 build/TheLastPocket/audio/music.mp3
 
 cp docs/LAN_MULTIPLAYER.md docs/LAN_VALIDATION.md docs/player-avatar-prompts.json docs/player-avatar-additions-prompts.json build/TheLastPocket/docs/
+cp docs/rival-face-refresh-prompts.json docs/rival-face-designs.json build/TheLastPocket/docs/

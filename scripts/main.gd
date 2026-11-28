@@ -8,7 +8,8 @@ var profile=Profile.new()
 var profile_ui
 var lan
 var lan_ui
-var browser_opener: Callable=OS.shell_open
+var browser=preload("res://scripts/browser.gd").new()
+var browser_opener: Callable=browser.open_url
 const Physics=preload("res://scripts/physics.gd")
 const Rules=preload("res://scripts/rules.gd")
 const Table=preload("res://scripts/table.gd")
@@ -69,6 +70,8 @@ var show_debug := false
 var play_time =0.0
 
 func _ready() -> void:
+ add_child(browser)
+ browser.failed.connect(func():ui.global_browser_error("Could not open your browser. Visit https://lastpocket.quietbytehq.uk"))
  qa_mode="--self-test" in OS.get_cmdline_user_args()
  Engine.max_fps=60
  DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)

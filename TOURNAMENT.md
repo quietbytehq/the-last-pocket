@@ -21,7 +21,7 @@ A new championship grants exactly three diamonds. Losing opens a result card: sp
 
 ## Ten manual save slots
 
-Choose **Save tournament** from Pause, an introduction or a result card. Select one of ten separate slots. Each shows the player name, local date/time and UTC offset, reached rank and frame. Occupied slots require a second click to confirm replacement. **Load tournament** is available from the main menu, AI entry and Pause. Active frames load paused; choose **Resume play** when ready. Shots in flight, aim, spin, power, points, retry diamonds and encounter history are restored.
+Choose **Save tournament** from Pause, an introduction or a result card. Select one of ten separate slots. Each shows the player name, local date/time and UTC offset, reached rank and frame. Occupied slots require a second click to confirm replacement. **Load saved game** is available from the main menu, AI entry and Pause. Active frames load paused; choose **Resume play** when ready. Shots in flight, aim, spin, power, points, retry diamonds and encounter history are restored.
 
 There is no automatic progress saving on shots, results, menu exit or quit. If you do not select a slot, no progress save is created. Older automatic saves are ignored and left untouched. Local two-player games do not use tournament save slots. Preferences and the Top Ten remain separate local records.
 

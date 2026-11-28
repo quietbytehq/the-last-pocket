@@ -18,7 +18,7 @@ The championship has twelve rivals in each rank: Amateur, Professional, Master a
 - H: help. Escape: pause. F11: fullscreen. F3: FPS.
 - M: effects. N: music.
 
-Tournament progress is never saved automatically. Choose Save tournament from Pause, an introduction or a result card, then choose one of ten slots. Each slot shows the player name and local date/time. Overwriting asks you to click again. Load tournament opens a chosen save; a live frame starts paused until Resume play. A shot in motion can be saved and restored exactly. Old automatic saves are ignored.
+Tournament progress is never saved automatically. Choose Save tournament from Pause, an introduction or a result card, then choose one of ten slots. Each slot shows the player name and local date/time. Overwriting asks you to click again. Load saved game opens a chosen save; a live frame starts paused until Resume play. A shot in motion can be saved and restored exactly. Old automatic saves are ignored.
 
 Local play has ten modes. Versus AI offers sequential championships in all nine competitive game types. These use the club rules and simplifications described in RULES.md, rather than a complete tournament-referee implementation.
 

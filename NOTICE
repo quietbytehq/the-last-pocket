@@ -30,3 +30,9 @@ avatars-muslim.png): twelve original AI-generated comic-style characters,
 including two women wearing hijabs and two men in Muslim attire. Apache-2.0.
 Prompts and generation method: docs/player-avatar-prompts.json and
 docs/player-avatar-additions-prompts.json. No existing comic characters used.
+
+Revised Amateur and GOAT rival faces and matching win/loss expressions:
+original AI-generated art using built-in image_gen, 2026-11-28. Apache-2.0.
+Prompts, completion status and identity designs: docs/rival-face-refresh-prompts.json
+and docs/rival-face-designs.json. Professional/Master revisions and the refreshed
+title group are still pending and are not represented as finished artwork.

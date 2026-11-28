@@ -1,0 +1,386 @@
+[
+  {
+    "id": 0,
+    "name": "Benny Banks",
+    "tier": 0,
+    "look": "ginger freckled man, striped orange polo, cue hugged like a lucky charm",
+    "face_design": "long narrow face, prominent ears, small upturned nose, freckles, gap between front teeth, slim neck",
+    "status": "integrated"
+  },
+  {
+    "id": 1,
+    "name": "Mia Mischief",
+    "tier": 0,
+    "look": "Black woman with curly bob, yellow cardigan, cue balanced over shoulders",
+    "face_design": "round full-cheeked face, wide-set eyes, broad rounded nose, full lips, smile dimples",
+    "status": "integrated"
+  },
+  {
+    "id": 2,
+    "name": "Chip Chalkley",
+    "tier": 0,
+    "look": "stocky white man with big quiff, green bowling shirt, theatrically chalking cue",
+    "face_design": "large square face, very broad jaw, cleft chin, thick straight eyebrows, short flat nose",
+    "status": "integrated"
+  },
+  {
+    "id": 3,
+    "name": "Nina Nerves",
+    "tier": 0,
+    "look": "South Asian woman with glasses and ponytail, pink sports shirt, cue held tightly upright",
+    "face_design": "petite heart-shaped face, narrow chin, long thin nose, large eyes behind oval glasses, small mouth",
+    "status": "integrated"
+  },
+  {
+    "id": 4,
+    "name": "Eddie Eight",
+    "tier": 0,
+    "look": "Latino man with pompadour, red waistcoat, pointing at imaginary lucky eight with cue",
+    "face_design": "long diamond-shaped face, pencil moustache, high thin brows, pointed nose, angular cheekbones",
+    "status": "integrated"
+  },
+  {
+    "id": 5,
+    "name": "Poppy Pocket",
+    "tier": 0,
+    "look": "white woman with red ponytail, turquoise blouse, leaning on cue and waving",
+    "face_design": "soft triangular face, small button nose, visible freckles across cheeks, overbite smile, lively round eyes",
+    "status": "integrated"
+  },
+  {
+    "id": 6,
+    "name": "Sam Sidekick",
+    "tier": 0,
+    "look": "East Asian man with tousled hair, cream sweater, cue tucked behind back",
+    "face_design": "wide oval face, hooded eyes, broad cheekbones, flat nose bridge, narrow smile, soft jaw",
+    "status": "integrated"
+  },
+  {
+    "id": 7,
+    "name": "Daisy Doubles",
+    "tier": 0,
+    "look": "Black woman with two puff buns, lilac polo, cue horizontal in both hands",
+    "face_design": "short square face, low straight brows, round nose, wide toothy smile, small chin",
+    "status": "integrated"
+  },
+  {
+    "id": 8,
+    "name": "Lou Lefty",
+    "tier": 0,
+    "look": "Arab man with short curls, blue casual shirt, left-handed cue pose",
+    "face_design": "narrow face, crooked aquiline nose, close-set green eyes, angular beard and dimpled pointed chin",
+    "status": "integrated"
+  },
+  {
+    "id": 9,
+    "name": "Tessa Tempo",
+    "tier": 0,
+    "look": "Latina woman with braided hair, coral bowling shirt, cue twirled safely beside her",
+    "face_design": "broad pear-shaped face, strong chin, arched brows, deep-set brown eyes, tiny nose stud",
+    "status": "integrated"
+  },
+  {
+    "id": 10,
+    "name": "Freddie Fluke",
+    "tier": 0,
+    "look": "white blond man with round spectacles, mustard sweater vest, surprised grin and raised cue",
+    "face_design": "skinny elongated face, tall forehead, protruding ears, round spectacles, very long nose",
+    "status": "integrated"
+  },
+  {
+    "id": 11,
+    "name": "Ruby Rails",
+    "tier": 0,
+    "look": "South Asian woman with short black hair, crimson jacket, cue across one shoulder",
+    "face_design": "compact angular face, thick asymmetric eyebrows, flat cheek planes, small straight nose, side smirk",
+    "status": "integrated"
+  },
+  {
+    "id": 12,
+    "name": "Victor Velvet",
+    "tier": 1,
+    "look": "Black man with neat beard, teal waistcoat and tie, inspecting elegant cue",
+    "face_design": "long rectangular face, slim straight nose, sharply trimmed boxed beard, low-set ears, deep-set eyes",
+    "status": "pending"
+  },
+  {
+    "id": 13,
+    "name": "Clara Cutshot",
+    "tier": 1,
+    "look": "white woman with dark bob, navy vest, cue diagonally like a ruler",
+    "face_design": "long oval face, tall forehead, long thin lips, narrow downturned eyes, Roman nose",
+    "status": "pending"
+  },
+  {
+    "id": 14,
+    "name": "Marco Mercury",
+    "tier": 1,
+    "look": "Latino man with slicked hair, burgundy shirt, cue ready at hip",
+    "face_design": "broad hexagonal face, thick neck, broken flattened nose, heavy brow, short stubble and square chin",
+    "status": "pending"
+  },
+  {
+    "id": 15,
+    "name": "Imani Ice",
+    "tier": 1,
+    "look": "Black woman with long braids, ice-blue suit vest, cue upright and cool smile",
+    "face_design": "narrow diamond face, very high cheekbones, broad nose, small full lips, level intense eyes",
+    "status": "pending"
+  },
+  {
+    "id": 16,
+    "name": "Oscar Orbit",
+    "tier": 1,
+    "look": "South Asian man with trimmed moustache, bronze vest, pointing cue toward an imaginary route",
+    "face_design": "rounded face, receding hairline, curled handlebar moustache, bulbous nose, crinkled crowfeet, stout neck",
+    "status": "pending"
+  },
+  {
+    "id": 17,
+    "name": "Lena Longshot",
+    "tier": 1,
+    "look": "East Asian woman with sleek ponytail, ivory jacket, long cue balanced in one hand",
+    "face_design": "elongated face, narrow jaw, delicate straight nose, small mouth, monolid eyes, arched fine eyebrows",
+    "status": "pending"
+  },
+  {
+    "id": 18,
+    "name": "Hugo Hustle",
+    "tier": 1,
+    "look": "white man with swept brown hair, bottle-green waistcoat, cue across chest",
+    "face_design": "wide rectangular face, cleft chin, broad forehead, heavy eyebrows, pug nose, asymmetric grin",
+    "status": "pending"
+  },
+  {
+    "id": 19,
+    "name": "Priya Precision",
+    "tier": 1,
+    "look": "South Asian woman with bob and spectacles, charcoal vest, thoughtfully chalking cue",
+    "face_design": "round face, short chin, wide nose bridge, thick round glasses, beauty spot on left cheek, pursed lips",
+    "status": "pending"
+  },
+  {
+    "id": 20,
+    "name": "Felix Finesse",
+    "tier": 1,
+    "look": "Arab man with wavy hair, plum waistcoat, elegant cue held lightly",
+    "face_design": "long slender face, prominent curved nose, short curly beard, thin moustache, long ears",
+    "status": "pending"
+  },
+  {
+    "id": 21,
+    "name": "Jade Junction",
+    "tier": 1,
+    "look": "East Asian woman with cropped hair, jade club jacket, cue resting on shoulder",
+    "face_design": "small square face, wide flat cheeks, straight brows, full lower lip, low nose bridge",
+    "status": "pending"
+  },
+  {
+    "id": 22,
+    "name": "Bruno Breaker",
+    "tier": 1,
+    "look": "broad Black man with shaved head, rolled white sleeves and red suspenders, substantial cue on shoulder",
+    "face_design": "very broad round face, shaved scalp, broad nose, heavy cheek folds, tiny eyes, chunky goatee",
+    "status": "pending"
+  },
+  {
+    "id": 23,
+    "name": "Vivian Vice",
+    "tier": 1,
+    "look": "white woman with silver-streaked dark hair, teal velvet jacket, cue planted with assured grin",
+    "face_design": "older long face, pronounced cheek hollows, fine lines, raised thin eyebrows, thin straight lips",
+    "status": "pending"
+  },
+  {
+    "id": 24,
+    "name": "Dr. Angle",
+    "tier": 2,
+    "look": "older South Asian man with silver hair and round glasses, burgundy waistcoat, cue used like a pointer",
+    "face_design": "elderly narrow face, deep forehead wrinkles, large hooked nose, round wire glasses, drooping eyelids",
+    "status": "pending"
+  },
+  {
+    "id": 25,
+    "name": "Sofia Silk",
+    "tier": 2,
+    "look": "Latina woman with dark waves, black and gold tailored suit, cue held gracefully behind shoulder",
+    "face_design": "heart face, full rounded cheeks, pointed chin, thick lips, broad nostrils, eyebrow beauty mark",
+    "status": "pending"
+  },
+  {
+    "id": 26,
+    "name": "Dante Drift",
+    "tier": 2,
+    "look": "Black man with neat locs, purple velvet waistcoat, cue diagonally in relaxed one-handed pose",
+    "face_design": "long angular face, high temples, narrow nose, thin chin beard, half-lidded widely spaced eyes",
+    "status": "pending"
+  },
+  {
+    "id": 27,
+    "name": "Mei Mirage",
+    "tier": 2,
+    "look": "East Asian woman with blunt bob, wine-red silk shirt and vest, cue partly hidden behind back",
+    "face_design": "full circular face, short nose, short low brows, heavy eyelids, small pursed lips, rounded chin",
+    "status": "pending"
+  },
+  {
+    "id": 28,
+    "name": "Arthur Atlas",
+    "tier": 2,
+    "look": "older white man with silver moustache, tweed burgundy waistcoat, leaning confidently on cue",
+    "face_design": "elderly broad face, large drooping white moustache, red bulbous nose, heavy jowls, bushy brows",
+    "status": "pending"
+  },
+  {
+    "id": 29,
+    "name": "Zara Zenith",
+    "tier": 2,
+    "look": "Arab woman with elegant dark braid, ivory blazer and gold details, cue horizontal at waist",
+    "face_design": "long oval face, prominent arched nose, large almond eyes, sharply pointed chin, full lower lip",
+    "status": "pending"
+  },
+  {
+    "id": 30,
+    "name": "Rafael Riddle",
+    "tier": 2,
+    "look": "Latino man with curly beard, dark green jacket, cue angled and finger at chin",
+    "face_design": "lean triangular face, deep laugh lines, long narrow chin, thick curly beard, hooked eyebrows",
+    "status": "pending"
+  },
+  {
+    "id": 31,
+    "name": "Nadia Nightfall",
+    "tier": 2,
+    "look": "Black woman with short silver curls, midnight-purple jacket, cue resting on crossed arms",
+    "face_design": "mature square face, broad nose bridge, prominent lower lip, deep-set eyes, strong chin and laugh lines",
+    "status": "pending"
+  },
+  {
+    "id": 32,
+    "name": "Kenji Kinetic",
+    "tier": 2,
+    "look": "East Asian man with swept black hair, maroon mandarin vest, cue ready in sharp pose",
+    "face_design": "wide angular face, compact forehead, small sharp eyes, low brows, broad flattened nose, chiselled jaw",
+    "status": "pending"
+  },
+  {
+    "id": 33,
+    "name": "Elena Ember",
+    "tier": 2,
+    "look": "white woman with auburn waves, copper waistcoat, cue over shoulder and teasing wink",
+    "face_design": "long freckled face, sharp upturned nose, uneven smile, small chin dimple, long arched eyebrows",
+    "status": "pending"
+  },
+  {
+    "id": 34,
+    "name": "Malik Monarch",
+    "tier": 2,
+    "look": "Black man with salt-and-pepper beard, oxblood jacket, cue held vertically like a staff",
+    "face_design": "mature broad oval face, bald crown, thick salt pepper beard, broad flared nose, deep brow furrow",
+    "status": "pending"
+  },
+  {
+    "id": 35,
+    "name": "Celeste Crown",
+    "tier": 2,
+    "look": "South Asian woman with long dark waves, burgundy velvet suit, fine cue held with a regal bow",
+    "face_design": "heart-shaped face, large deep-set eyes, straight long nose, rounded chin, small parted lips, softly curved eyebrows",
+    "status": "pending"
+  },
+  {
+    "id": 36,
+    "name": "Cassius Comet",
+    "tier": 3,
+    "look": "Black man with sculpted curls, black suit with gold lapels, ornate cue behind shoulders",
+    "face_design": "tall oblong face, very prominent cheekbones, long neck, broad tooth gap, small eyes, high hairline",
+    "status": "integrated"
+  },
+  {
+    "id": 37,
+    "name": "Valentina Vow",
+    "tier": 3,
+    "look": "Latina woman with dramatic dark waves, royal-blue suit with gold trim, cue leaning across hip",
+    "face_design": "broad diamond face, strong wide chin, thick lower lip, heavy eyelids, rounded nose tip, cheek scar",
+    "status": "integrated"
+  },
+  {
+    "id": 38,
+    "name": "Magnus Marble",
+    "tier": 3,
+    "look": "older white man with silver hair and beard, midnight tuxedo, ebony cue upright",
+    "face_design": "elderly gaunt face, sunken temples, deep eye sockets, very long hooked nose, forked silver beard",
+    "status": "integrated"
+  },
+  {
+    "id": 39,
+    "name": "Asha Aurora",
+    "tier": 3,
+    "look": "South Asian woman with gold earrings and long braid, sapphire jacket, black cue across shoulder",
+    "face_design": "soft broad oval face, rounded jaw, wide expressive eyes, short wide nose, full lips, cheek dimples",
+    "status": "integrated"
+  },
+  {
+    "id": 40,
+    "name": "Orion Onyx",
+    "tier": 3,
+    "look": "Arab man with dark slicked hair and neat beard, black and gold waistcoat, ornate cue inspected closely",
+    "face_design": "long narrow face, sharp beak nose, triangular beard, heavy brow ridge, close-set grey eyes",
+    "status": "integrated"
+  },
+  {
+    "id": 41,
+    "name": "Bianca Blitz",
+    "tier": 3,
+    "look": "white woman with platinum pixie cut, blue and ivory tuxedo, cue angled dynamically",
+    "face_design": "sharp triangular face, pixie ears, short turned-up nose, very thin lips, high straight eyebrows",
+    "status": "integrated"
+  },
+  {
+    "id": 42,
+    "name": "Sol Spectre",
+    "tier": 3,
+    "look": "Latino man with silver curls, ink-blue velvet suit, cue tucked behind back with knowing smile",
+    "face_design": "weathered round face, fleshy nose, laugh wrinkles, drooping narrow moustache, crinkled eyes, soft chin",
+    "status": "integrated"
+  },
+  {
+    "id": 43,
+    "name": "Yuki Royal",
+    "tier": 3,
+    "look": "East Asian woman with long black hair, royal-blue tailored vest, cue poised in both hands",
+    "face_design": "elongated heart face, narrow chin, low straight eyebrows, slim monolid eyes, thin straight nose, wide mouth",
+    "status": "integrated"
+  },
+  {
+    "id": 44,
+    "name": "Darius Diamond",
+    "tier": 3,
+    "look": "Black man with shaved head and silver goatee, black jacket and diamond cufflinks, gold-inlaid cue at shoulder",
+    "face_design": "large square face, shaved scalp, flat broad nose, silver horseshoe goatee, thick neck, small steady eyes",
+    "status": "integrated"
+  },
+  {
+    "id": 45,
+    "name": "Isadora Icon",
+    "tier": 3,
+    "look": "older white woman with elegant grey waves, sapphire suit and silk scarf, cue held like a red-carpet prop",
+    "face_design": "elderly diamond face, prominent cheekbones, smile lines, sharp slender nose, narrow lips, large round earrings",
+    "status": "integrated"
+  },
+  {
+    "id": 46,
+    "name": "Theo Thunder",
+    "tier": 3,
+    "look": "broad South Asian man with dark wavy hair, black suit and gold shirt, powerful cue held across chest",
+    "face_design": "wide trapezoid face, powerful square chin, short heavy eyebrows, thick flat nose, broad neck, crooked smile",
+    "status": "integrated"
+  },
+  {
+    "id": 47,
+    "name": "The Final Frame",
+    "tier": 3,
+    "look": "handsome older mixed-heritage man with silver temples, immaculate midnight-blue tuxedo, elaborate gold-inlaid ebony cue upright and quiet confident smile",
+    "face_design": "mature lean rectangular face, silver temples, distinct widow peak, subtle forehead lines, straight Roman nose, slim lips, asymmetrically raised left brow",
+    "status": "integrated"
+  }
+]

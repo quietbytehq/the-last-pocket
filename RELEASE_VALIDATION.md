@@ -34,3 +34,11 @@ The Linux build is updated locally. Snap installation and Store upload require n
 ## Windows x86-64 release — 21 November 2026
 
 The Windows export was built from the same 0.7.2 game source and packaged with audio, controls, font/engine/media licence notices and a Windows player guide. ZIP integrity passed locally. Native GitHub Windows run 44930600642 passed all 19 source suites, verified the published ZIP SHA-256, extracted it and started the actual TheLastPocket.exe in headless mode for 120 iterations with exit code zero and no missing-resource/script errors. This is not a manual Windows GPU, audio-device, gamepad or performance test. The earlier 1080p FPS measurements are Linux measurements. Windows export support and verification workflows are now checked in.
+
+## Browser, labels and staged portrait refresh — 0.8.0
+
+The Global Top 100 button now opens Linux's desktop OpenURI portal asynchronously, including Snap-hosted default browsers, with a native handler fallback. Windows retains its default-browser handler. The load action and picker heading read Load Saved Game throughout. Real Linux frontend clicks passed 15 checks; the actual Brave default-browser process opened the scoreboard URL. Source checks passed 22 suites / 19,873 assertions, including ten browser-routing checks. The rebuilt Linux export passed all 81 GPU/runtime checks at 1080p: pool 59.64, snooker 59.34, carom 60.00 and GOAT AI 59.48 FPS averages on Intel RPL-P, Performance preset.
+
+Twenty-four Amateur/GOAT rivals now have revised facial anatomy plus matching victory and defeat atlases. The Professional/Master refresh and title group picture are unfinished because image generation reached its usage limit. Their existing art remains in use. The new Master introduction candidate is held locally until its matching expressions are available. Designs, prompts and completion status are recorded in docs/rival-face-designs.json and docs/rival-face-refresh-prompts.json.
+
+LAN's native Windows and Linux automated verification is recorded in docs/LAN_VALIDATION.md. Physical two-PC, mixed-OS, office-VLAN, physical-controller and confined-Snap picker/browser checks remain pending. The known nonfatal Godot signal-disconnect teardown warning remains documented. These limitations are not represented as completed tests.

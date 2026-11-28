@@ -247,7 +247,7 @@ func _make_settings() -> void:
  resume.name="ResumePlay";resume.tooltip_text="Resume the paused match [Esc]"
  save_game_button=_wood_button("Save tournament","save",Vector2(30,242),Vector2(290,70),func():show_saves("save"),settings)
  save_game_button.tooltip_text="Save this AI tournament to one of ten slots. Local matches are not saved."
- _wood_button("Load tournament","chart",Vector2(340,242),Vector2(290,70),func():show_saves("load"),settings)
+ _wood_button("Load saved game","chart",Vector2(340,242),Vector2(290,70),func():show_saves("load"),settings)
  music_button=_wood_button("Music","music",Vector2(30,330),Vector2(290,80),func():game.toggle_music(),settings)
  sound_button=_wood_button("Sound effects","sound",Vector2(340,330),Vector2(290,80),func():game.toggle_sound(),settings)
  quality_button=_wood_button("Visuals","settings",Vector2(30,428),Vector2(290,80),func():game.toggle_quality(),settings)
@@ -263,7 +263,7 @@ func _make_saves() -> void:
  save_shade=ColorRect.new();save_shade.size=Vector2(1600,900);save_shade.color=Color(0.008,0.013,0.014,0.92);save_shade.z_index=70;add_child(save_shade);save_shade.visible=false
  save_panel=_panel(Vector2(200,55),Vector2(1200,790));save_panel.reparent(save_shade);save_panel.position=Vector2(200,55)
  _wood_surface(Vector2.ZERO,Vector2(1200,790),save_panel,0.24)
- save_heading=_label("LOAD TOURNAMENT",Vector2(36,24),32,save_panel,GOLD);save_heading.add_theme_font_override("font",bold)
+ save_heading=_label("LOAD SAVED GAME",Vector2(36,24),32,save_panel,GOLD);save_heading.add_theme_font_override("font",bold)
  _wrapped("Ten separate slots. Each save records the player and local date/time. Progress is never saved automatically.",Vector2(38,78),Vector2(1110,45),18,save_panel,DIM)
  for index in range(game.SAVE_SLOTS):
   var slot=index
@@ -277,7 +277,7 @@ func show_saves(mode: String) -> void:
  if game.state=="saves":return
  save_return=game.state;save_return_page=menu_page;save_mode=mode;pending_slot=-1
  game.charging=false;game.power_drag=false;game.spin_drag=false;game.state="saves";help_panel.visible=false
- save_heading.text="SAVE TOURNAMENT" if mode=="save" else "LOAD TOURNAMENT"
+ save_heading.text="SAVE TOURNAMENT" if mode=="save" else "LOAD SAVED GAME"
  save_status.text="Choose an empty slot, or select an existing save to replace it." if mode=="save" else "Choose a saved tournament. Active frames open paused."
  _refresh_slots()
 
@@ -536,7 +536,7 @@ func _make_frontend():
  _icon_button("  PLAY ON LAN","players",Vector2(940,471),Vector2(470,76),func():game.lan_ui.open(),hub_page)
  _icon_button("  TOP TEN", "chart",Vector2(940,565),Vector2(228,55),show_board,hub_page)
  _icon_button("  QUIT", "close",Vector2(1183,565),Vector2(227,55),func():game.quit_game(),hub_page)
- _icon_button("  LOAD TOURNAMENT","chart",Vector2(940,632),Vector2(470,53),func():show_saves("load"),hub_page)
+ _icon_button("  LOAD SAVED GAME","chart",Vector2(940,632),Vector2(470,53),func():show_saves("load"),hub_page)
  _icon_button("  EDIT PROFILE","players",Vector2(940,702),Vector2(470,48),func():game.profile_ui.open(),hub_page)
  ai_page=_page_panel(Vector2(290,55),Vector2(1020,790))
  var ai_heading=_label("VERSUS AI · CHOOSE YOUR GAME",Vector2(36,25),30,ai_page,GOLD);ai_heading.add_theme_font_override("font",bold)
@@ -551,7 +551,7 @@ func _make_frontend():
  _label("YOUR NAME",Vector2(38,505),14,ai_page,DIM)
  ai_name=LineEdit.new();ai_name.position=Vector2(36,535);ai_name.size=Vector2(944,50);ai_name.max_length=18;ai_name.text="PLAYER 1";ai_page.add_child(ai_name)
  _icon_button("  START AMATEUR TOUR","trophy",Vector2(36,605),Vector2(595,60),func():game.launch_tournament(ai_name.text,selected_ai_mode),ai_page)
- _icon_button("  LOAD TOURNAMENT","chart",Vector2(653,605),Vector2(327,60),func():show_saves("load"),ai_page)
+ _icon_button("  LOAD SAVED GAME","chart",Vector2(653,605),Vector2(327,60),func():show_saves("load"),ai_page)
  _wrapped("Ten manual save slots · Three retry diamonds · Future rivals stay hidden.
 Global ranking covers 8-ball championships; other game types keep local records.",Vector2(38,699),Vector2(944,60),17,ai_page,DIM)
  _select_ai_mode(0)
