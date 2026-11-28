@@ -76,6 +76,7 @@ var board_rows: Array[Label]=[]
 var board_wins: Array[Label]=[]
 var board_points: Array[Label]=[]
 var atlas_cache: Dictionary={}
+var portrait_blend=preload("res://scripts/portrait_blend.gd").new()
 var club: Font=preload("res://assets/fonts/ClubSerif.ttf")
 var extra_buttons: Array[Button]=[]
 var bold: Font=preload("res://assets/fonts/Lato-Bold.ttf")
@@ -618,6 +619,7 @@ func show_ai():
  game.state="menu";menu_page="ai";ai_name.text=game.rules.names[0]
 func show_intro():
  var rival=game.campaign.rival();intro_art.texture=_portrait(rival)
+ intro_art.material=portrait_blend.material_for(intro_art.texture)
  var tier=game.campaign.tier()
  intro_rank.text=game.rules.MODES[game.rules.mode]+" · %s / RIVAL %02d OF 12" % [game.Campaign.TIERS[tier].to_upper(),int(rival.slot)+1]
  intro_name.text=rival.name;intro_trait.text=rival.personality
@@ -631,6 +633,7 @@ func show_result():
  champion_score.text="%06d POINTS  ·  ALL 48 RIVALS DEFEATED" % game.campaign.points
  var won=game.rules.winner==0
  result_art.texture=_portrait(game.campaign.rival(),"loss" if won else "win") if game.campaign.kind!="local" else load("res://assets/characters/title_hero.png")
+ result_art.material=portrait_blend.material_for(result_art.texture) if result_art.texture is AtlasTexture else null
  result_title.text="FRAME WON!" if won else "FRAME LOST"
  result_name.text=game.campaign.rival().name if game.campaign.kind=="tournament" else "LOCAL VERSUS"
  result_quote.text="“"+str(game.campaign.rival().get("result_loss_quote" if won else "result_win_quote","Good frame!"))+"”" if game.campaign.kind=="tournament" else "Another frame? The table is ready."

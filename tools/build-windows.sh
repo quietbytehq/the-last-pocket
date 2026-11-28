@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 mkdir -p build/TheLastPocket-Windows/audio build/TheLastPocket-Windows/docs
 touch build/.gdignore
 "${GODOT:-godot}" --headless --editor --path . --import --quit
+"${GODOT:-godot}" --headless --path . --script tools/prepare_portrait_mattes.gd
 "${GODOT:-godot}" --headless --path . --export-release 'Windows Desktop' build/TheLastPocket-Windows/TheLastPocket.exe
 cp LICENSE NOTICE RULES.md TOURNAMENT.md AUDIO_BRIEF.md ART_PROMPTS.md QA_REPORT.md RELEASE_VALIDATION.md build/TheLastPocket-Windows/
 cp -R LICENSES build/TheLastPocket-Windows/
