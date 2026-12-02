@@ -48,3 +48,9 @@ LAN's native Windows and Linux automated verification is recorded in docs/LAN_VA
 Introduction and result cards use non-destructive presentation masks plus feathered edges and a soft lower fade. Edge-connected opaque backdrops and enclosed neutral checkerboard gaps are removed while printed ink protects faces, hair, glasses and light clothing. The original portrait PNGs are unchanged. A compressed resource bank contains all 144 expression masks, prepared before export and reused at runtime so mask generation does not run every frame or during normal card changes. Source-image fingerprints and the mask revision invalidate stale masks in development. Both build scripts regenerate the bank when needed.
 
 All 48 introductions and all 96 outcome portraits were rendered in the native gallery for inspection. Targeted tests cover checkerboard removal, white hair with a contour gap, cream clothing, thin cues, cache reuse, unchanged source pixels and the prepared-mask path. See build/lan-validation/portrait-blend-*.log and qa/portrait-blend-*.png locally. Publication is intentionally held for user review. The remaining 24 face redesigns and group-title redraw remain a separate, unfinished artwork task.
+
+## LAN guest aim lock — 0.8.2
+
+In LAN play the joining player's game mirrored the host's locked cue but never cleared that lock when the table passed to the guest, so the guest's cue ignored the mouse and the first click fired at once, before aim or power could be set. The guest now clears the aim lock and spin whenever a new turn becomes theirs, matching what the host already did after every shot.
+
+tests/test_lan_guest_turn.gd plays a host turn followed by guest turns through the real snapshot and mouse-input paths. It failed 9 of 14 checks on 0.8.1 and passes on 0.8.2. The existing two-process LAN checks did not detect this fault. A physical two-PC confirmation of the fix is still pending.

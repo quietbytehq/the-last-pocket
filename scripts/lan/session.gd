@@ -374,6 +374,7 @@ func _world(data: Dictionary):
  if data.epoch<epoch or (data.epoch==epoch and data.sequence<=last_sequence):return
  var new_frame=game.campaign.kind!="lan" or epoch!=data.epoch or game.rules.mode!=data.rules.mode
  var previous_state=game.state
+ var previous_turn=turn
  epoch=data.epoch;last_sequence=data.sequence;sequence=data.sequence;turn=data.turn;last_heard=now();sync.clear()
  game.campaign.kind="lan"
  if new_frame:
@@ -386,6 +387,8 @@ func _world(data: Dictionary):
  game.state=data.state;game.pause_origin=data.pause_origin
  if not game.human_turn() or game.state!="aim" or new_frame:_apply_view(data.view)
  phase="result" if game.state=="result" else "paused" if game.state=="paused" else "playing"
+ # The host clears its own cue lock and spin after every shot; the guest must do the same when a new turn becomes theirs.
+ if not new_frame and turn!=previous_turn and game.state=="aim" and game.human_turn():game.aim_locked=false;game.spin=Vector2.ZERO
  if previous_state!=game.state:
   if game.state=="rolling":game._play_sound("cue",0.3+game.power*0.6)
   elif game.state=="aim" and "FOUL" in game.rules.message:game._play_sound("foul")

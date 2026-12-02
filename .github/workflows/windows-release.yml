@@ -5,7 +5,7 @@ on:
       release_tag:
         description: Release whose Windows ZIP should be tested
         required: true
-        default: "v0.8.1"
+        default: "v0.8.2"
 permissions:
   contents: read
 jobs:
@@ -51,10 +51,10 @@ jobs:
         run: |
           $package = Join-Path $env:RUNNER_TEMP 'windows-release'
           New-Item -ItemType Directory -Force $package | Out-Null
-          gh release download $env:RELEASE_TAG --pattern 'TheLastPocket-0.8.1-windows-x86_64.zip' --pattern 'SHA256SUMS-0.8.1' --dir $package
+          gh release download $env:RELEASE_TAG --pattern 'TheLastPocket-0.8.2-windows-x86_64.zip' --pattern 'SHA256SUMS-0.8.2' --dir $package
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $archive = Join-Path $package 'TheLastPocket-0.8.1-windows-x86_64.zip'
-          $line = Get-Content (Join-Path $package 'SHA256SUMS-0.8.1') | Where-Object { $_.Trim().EndsWith('TheLastPocket-0.8.1-windows-x86_64.zip') }
+          $archive = Join-Path $package 'TheLastPocket-0.8.2-windows-x86_64.zip'
+          $line = Get-Content (Join-Path $package 'SHA256SUMS-0.8.2') | Where-Object { $_.Trim().EndsWith('TheLastPocket-0.8.2-windows-x86_64.zip') }
           $expected = ($line -split '\s+')[0]
           if (!$expected -or (Get-FileHash $archive -Algorithm SHA256).Hash -ne $expected) { throw 'Release checksum mismatch' }
           Expand-Archive $archive "$package/game"
