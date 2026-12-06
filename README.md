@@ -6,6 +6,8 @@ A cue-sports game for Linux and Windows with same-PC matches, two-computer LAN p
 
 [Gameplay preview](docs/current-build.png) · [Rival introduction](docs/rival-card.png) · [Manual saves](docs/manual-save-slots.png) · [Rival result](docs/rival-result.png) · [Champion ending](docs/champion-ending.png) · [Global board preview](docs/global-scoreboard-preview.png)
 
+**How to Play (PDF):** [docs/The-Last-Pocket-How-to-Play.pdf](docs/The-Last-Pocket-How-to-Play.pdf) — controls, goal and scoring on one page; also included in the release downloads.
+
 ## Play
 
 Download the Windows ZIP from [GitHub Releases](https://github.com/quietbytehq/the-last-pocket/releases), extract it and open `TheLastPocket.exe`. For Linux, download the Linux archive from [GitHub Releases](https://github.com/quietbytehq/the-last-pocket/releases), extract it, then run `TheLastPocket/play.sh`. Godot is not required to play the exported build. The launcher selects native Wayland on Wayland desktops and otherwise uses the normal Linux display driver.
