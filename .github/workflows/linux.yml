@@ -10,7 +10,7 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
       - name: Install verified Godot 4.7.2 and templates
         shell: bash
         run: |
