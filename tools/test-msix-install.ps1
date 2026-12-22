@@ -90,18 +90,20 @@ try {
 
   $virtual = Join-Path $env:LOCALAPPDATA "Packages\$family\LocalCache\Roaming\$dataTail"
   $real = Join-Path $env:APPDATA $dataTail
-  if (Test-Path $real) { throw "Unpackaged game data already exists at $real; the location check would be ambiguous" }
+  # Earlier CI steps run the game from source, so the unpackaged folder may exist: it must stay untouched.
+  function Get-RealState { if (Test-Path $real) { @(Get-ChildItem $real -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)|$($_.LastWriteTimeUtc.Ticks)" }) } else { @() } }
+  $realBefore = Get-RealState
 
   $filesBefore = @(Get-ChildItem $installed.InstallLocation -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)" })
   $checks = Invoke-LanMatch $exe "first"
   Note "LAN host/join between two installed instances: $checks checks, 0 failures"
 
   $virtualFile = Join-Path $virtual "lan.cfg"
-  $realFile = Join-Path $real "lan.cfg"
   Note "Package-private data folder exists: $(Test-Path $virtual) | lan.cfg there: $(Test-Path $virtualFile)"
-  Note "Unpackaged roaming folder exists: $(Test-Path $real) | lan.cfg there: $(Test-Path $realFile)"
+  $realChanged = @(Compare-Object $realBefore (Get-RealState))
+  Note "Unpackaged roaming folder: $($realBefore.Count) files before, changes made by the installed game: $($realChanged.Count)"
   if (!(Test-Path $virtualFile)) { throw "The installed game did not write its settings into the package-private AppData folder" }
-  if (Test-Path $realFile) { throw "The installed game wrote settings outside the package" }
+  if ($realChanged.Count -ne 0) { $realChanged | Format-Table | Out-String | Write-Output; throw "The installed game wrote outside the package-private folder" }
   $filesAfter = @(Get-ChildItem $installed.InstallLocation -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)" })
   $changed = @(Compare-Object $filesBefore $filesAfter)
   Note "Files added or changed beside the executable during play: $($changed.Count)"
