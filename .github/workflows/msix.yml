@@ -1,0 +1,73 @@
+name: Microsoft Store package
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  msix:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install verified Godot 4.7.2 and export templates
+        shell: pwsh
+        run: |
+          $base = 'https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable'
+          $editor = 'Godot_v4.7.2-stable_win64.exe.zip'
+          $templates = 'Godot_v4.7.2-stable_export_templates.tpz'
+          foreach ($name in $editor, $templates, 'SHA512-SUMS.txt') {
+            curl.exe -fsSL "$base/$name" -o (Join-Path $env:RUNNER_TEMP $name)
+            if ($LASTEXITCODE -ne 0) { throw "Download failed: $name" }
+          }
+          $sums = Get-Content (Join-Path $env:RUNNER_TEMP 'SHA512-SUMS.txt')
+          foreach ($name in $editor, $templates) {
+            $expected = (($sums | Where-Object { $_.Trim().EndsWith($name) }) -split '\s+')[0]
+            if (!$expected -or (Get-FileHash (Join-Path $env:RUNNER_TEMP $name) -Algorithm SHA512).Hash -ne $expected) { throw "Checksum mismatch: $name" }
+          }
+          Expand-Archive (Join-Path $env:RUNNER_TEMP $editor) "$env:RUNNER_TEMP/godot"
+          $unpacked = Join-Path $env:RUNNER_TEMP 'godot-templates'
+          New-Item -ItemType Directory -Force $unpacked | Out-Null
+          tar -xf (Join-Path $env:RUNNER_TEMP $templates) -C $unpacked
+          if ($LASTEXITCODE -ne 0) { throw 'Could not unpack export templates' }
+          $target = Join-Path $env:APPDATA 'Godot\export_templates'
+          New-Item -ItemType Directory -Force $target | Out-Null
+          Move-Item (Join-Path $unpacked 'templates') (Join-Path $target '4.7.2.stable')
+          $exe = Get-ChildItem "$env:RUNNER_TEMP/godot" -Filter '*console.exe' | Select-Object -First 1
+          "GODOT=$($exe.FullName)" >> $env:GITHUB_ENV
+      - name: Export Windows x86-64 with the shared build script
+        shell: bash
+        run: |
+          bash tools/build-windows.sh
+          test -s build/TheLastPocket-Windows/TheLastPocket.exe
+          test -s build/TheLastPocket-Windows/audio/music.mp3
+      - name: Check package inputs
+        shell: pwsh
+        run: |
+          $output = & $env:GODOT --headless --path . --script tests/test_msix_package.gd 2>&1
+          $status = $LASTEXITCODE
+          $output | Write-Output
+          if ($status -ne 0) { exit $status }
+          if ($output -match 'SCRIPT ERROR|Parse Error|Compile Error') { throw 'Package input test reported a script error' }
+      - name: Pack unsigned MSIX
+        id: pack
+        shell: pwsh
+        run: ./tools/build-msix.ps1
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: TheLastPocket-msix-x64
+          path: build/msix/*.msix
+          if-no-files-found: error
+          compression-level: 0
+      - name: Record package details
+        shell: pwsh
+        run: |
+          "### Unsigned Microsoft Store package" >> $env:GITHUB_STEP_SUMMARY
+          "- File: ${{ steps.pack.outputs.name }}" >> $env:GITHUB_STEP_SUMMARY
+          "- Size: ${{ steps.pack.outputs.size }} bytes" >> $env:GITHUB_STEP_SUMMARY
+          "- SHA256: ${{ steps.pack.outputs.sha256 }}" >> $env:GITHUB_STEP_SUMMARY
+      - name: Install, run LAN and check saved data (throwaway test certificate)
+        shell: pwsh
+        run: ./tools/test-msix-install.ps1 -Package "${{ steps.pack.outputs.package }}"
