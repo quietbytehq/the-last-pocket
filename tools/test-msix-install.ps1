@@ -96,6 +96,7 @@ try {
 
   $virtual = Join-Path $env:LOCALAPPDATA "Packages\$family\LocalCache\Roaming\$dataTail"
   $real = Join-Path $env:APPDATA $dataTail
+  $realTop = Join-Path $env:APPDATA "godot"
   $elevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
   Note "Test session elevated (administrator): $elevated | Windows: $([Environment]::OSVersion.Version)"
 
@@ -112,13 +113,16 @@ try {
   # Fresh-PC case: on the CI runner, earlier steps ran the game from source and left an
   # unpackaged data folder. Set it aside (restored afterwards) so the installed game
   # creates its folder from nothing. Never done outside CI: a real player's saves stay put.
-  if ($env:GITHUB_ACTIONS -eq "true" -and (Test-Path $real)) {
-    $realBackup = "$real.ci-backup"
+  # The whole top-level "godot" folder is set aside, because Windows only redirects
+  # AppData folders whose top-level parent does not already exist unpackaged
+  # (seen in CI run 51135611049). The Godot editor used by earlier steps creates it.
+  if ($env:GITHUB_ACTIONS -eq "true" -and (Test-Path $realTop)) {
+    $realBackup = Join-Path $env:APPDATA "godot-ci-backup"
     if (Test-Path $realBackup) { Remove-Item $realBackup -Recurse -Force }
-    Rename-Item $real $realBackup
+    Rename-Item $realTop $realBackup
   }
-  $fresh = !(Test-Path $real)
-  Note "Unpackaged data folder present before the first packaged launch: $(!$fresh)"
+  $fresh = !(Test-Path $realTop)
+  Note "Unpackaged %APPDATA%\godot folder present before the first packaged launch: $(!$fresh)"
 
   $filesBefore = @(Get-ChildItem $installed.InstallLocation -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)" })
   $started = Get-Date
@@ -133,8 +137,8 @@ try {
   $where = if ($dataDir -eq $virtual) { "package-private folder (redirected by MSIX)" } else { "normal roaming folder (not redirected in this session)" }
   Note "Game data location observed: $where"
   Note "Path: $dataDir"
-  if ($fresh -and $dataDir -ne $virtual) { throw "With no earlier data folder, the packaged game should use the package-private folder" }
-  if ($fresh -and (Test-Path $real)) { throw "The packaged game created the unpackaged data folder" }
+  if ($fresh -and $dataDir -ne $virtual) { throw "With no earlier %APPDATA%\godot folder, the packaged game should use the package-private folder" }
+  if ($fresh -and (Test-Path $realTop)) { throw "The packaged game created an unpackaged data folder" }
   $filesAfter = @(Get-ChildItem $installed.InstallLocation -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)" })
   $changed = @(Compare-Object $filesBefore $filesAfter)
   Note "Files added or changed beside the executable during play: $($changed.Count)"
@@ -165,7 +169,7 @@ try {
 }
 finally {
   if ($realBackup -and (Test-Path $realBackup)) {
-    if (Test-Path $real) { Write-Warning "Left $realBackup in place because $real exists" } else { Rename-Item $realBackup $real }
+    if (Test-Path $realTop) { Write-Warning "Left $realBackup in place because $realTop exists" } else { Rename-Item $realBackup $realTop }
   }
   Get-AppxPackage -Name $identity | Remove-AppxPackage -ErrorAction SilentlyContinue
   if ($trusted) { Remove-Item "Cert:\LocalMachine\TrustedPeople\$($trusted.Thumbprint)" -ErrorAction SilentlyContinue }
