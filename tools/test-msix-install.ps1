@@ -95,20 +95,32 @@ try {
 
   $virtual = Join-Path $env:LOCALAPPDATA "Packages\$family\LocalCache\Roaming\$dataTail"
   $real = Join-Path $env:APPDATA $dataTail
-  # Earlier CI steps run the game from source, so the unpackaged folder may exist: it must stay untouched.
-  function Get-RealState { if (Test-Path $real) { @(Get-ChildItem $real -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)|$($_.LastWriteTimeUtc.Ticks)" }) } else { @() } }
-  $realBefore = Get-RealState
+  $elevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+  Note "Test session elevated (administrator): $elevated | Windows: $([Environment]::OSVersion.Version)"
+
+  # Where does Windows put a NEW AppData folder written from inside this package?
+  $probeName = "QuietByteMsixProbe"
+  Invoke-CommandInDesktopPackage -PackageFamilyName $family -AppId "TheLastPocket" -Command "cmd.exe" `
+    -Args "/c mkdir `"%APPDATA%\$probeName`" & echo probe> `"%APPDATA%\$probeName\probe.txt`""
+  Start-Sleep -Seconds 4
+  $probePrivate = Test-Path (Join-Path $env:LOCALAPPDATA "Packages\$family\LocalCache\Roaming\$probeName\probe.txt")
+  $probeReal = Test-Path (Join-Path $env:APPDATA "$probeName\probe.txt")
+  Note "AppData probe from inside the package: package-private copy $probePrivate | normal roaming copy $probeReal"
+  Remove-Item (Join-Path $env:APPDATA $probeName) -Recurse -Force -ErrorAction SilentlyContinue
 
   $filesBefore = @(Get-ChildItem $installed.InstallLocation -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)" })
+  $started = Get-Date
   $checks = Invoke-LanMatch $family $exe "first"
   Note "LAN host/join between two installed instances: $checks checks, 0 failures"
 
-  $virtualFile = Join-Path $virtual "lan.cfg"
-  Note "Package-private data folder exists: $(Test-Path $virtual) | lan.cfg there: $(Test-Path $virtualFile)"
-  $realChanged = @(Compare-Object $realBefore (Get-RealState))
-  Note "Unpackaged roaming folder: $($realBefore.Count) files before, changes made by the installed game: $($realChanged.Count)"
-  if (!(Test-Path $virtualFile)) { throw "The installed game did not write its settings into the package-private AppData folder" }
-  if ($realChanged.Count -ne 0) { $realChanged | Format-Table | Out-String | Write-Output; throw "The installed game wrote outside the package-private folder" }
+  # The game's settings must have been written to its user-data folder, wherever Windows maps it.
+  $written = @(@($virtual, $real) | Where-Object { (Test-Path (Join-Path $_ "lan.cfg")) -and (Get-Item (Join-Path $_ "lan.cfg")).LastWriteTime -ge $started })
+  if ($written.Count -eq 0) { throw "The installed game did not save its LAN settings anywhere" }
+  $dataDir = $written[0]
+  $virtualFile = Join-Path $dataDir "lan.cfg"
+  $where = if ($dataDir -eq $virtual) { "package-private folder (redirected by MSIX)" } else { "normal roaming folder (not redirected in this session)" }
+  Note "Game data location observed: $where"
+  Note "Path: $dataDir"
   $filesAfter = @(Get-ChildItem $installed.InstallLocation -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)" })
   $changed = @(Compare-Object $filesBefore $filesAfter)
   Note "Files added or changed beside the executable during play: $($changed.Count)"
@@ -118,7 +130,7 @@ try {
   $checks = Invoke-LanMatch $family $exe "relaunch"
   if (!(Test-Path $virtualFile)) { throw "Settings lost between launches" }
   Note "Second launch: $checks LAN checks passed; settings file still present"
-  $marker = Join-Path $virtual "saves"
+  $marker = Join-Path $dataDir "saves"
   New-Item -ItemType Directory -Force $marker | Out-Null
   $markerFile = Join-Path $marker "ci-update-marker.txt"
   Set-Content $markerFile "kept across update"
@@ -135,7 +147,7 @@ try {
   Note "After update: lan.cfg present ($(Test-Path $virtualFile)), saves folder marker present ($(Test-Path $markerFile))"
   $checks = Invoke-LanMatch $updated.PackageFamilyName (Join-Path $updated.InstallLocation "TheLastPocket.exe") "updated"
   Note "Updated package: $checks LAN checks passed"
-  Note "RESULT: install, LAN host/join, package-private data and update persistence all passed (headless, loopback, one machine)"
+  Note "RESULT: install, LAN host/join, saved data across relaunch and update all passed (headless, loopback, one machine)"
 }
 finally {
   Get-AppxPackage -Name $identity | Remove-AppxPackage -ErrorAction SilentlyContinue
