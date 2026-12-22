@@ -53,18 +53,21 @@ The game writes only to its user-data folder
 `lan.cfg`, `top_ten.json`, `profile\` and `saves\tournament-NN.save`. It writes
 nothing beside its executable.
 
-Where that folder really lives depends on what was on the PC first. Both
-cases were observed in CI on Windows 10.0.26100:
+Where that folder really lives depends on what was on the PC first. Windows
+only redirects it into the package when the top-level `%APPDATA%\godot` folder
+does not already exist. Both cases were observed in CI on Windows 10.0.26100
+(runs 51134618746 and 51136529545):
 
-- **No earlier data (a fresh PC).** Windows redirects the folder into the
-  package:
-  `%LOCALAPPDATA%\Packages\<package family>\LocalCache\Roaming\godot\app_userdata\QuietByte Billiards`.
-  Data there is kept across launches and updates, and Windows removes it when
-  the game is uninstalled.
-- **The ZIP version was played on that PC before.** Its folder already exists
-  in the normal `%APPDATA%` location, and the Store version reads and writes
-  that same folder. Existing saves and settings carry over, and they stay
-  behind after an uninstall.
+- **No `%APPDATA%\godot` folder yet (a fresh PC).** Windows redirects the data
+  into the package:
+  `%LOCALAPPDATA%\Packages\QuietByteHQ.TheLastPocket_<id>\LocalCache\Roaming\godot\app_userdata\QuietByte Billiards`.
+  It is kept across launches and updates, and Windows removes it when the game
+  is uninstalled.
+- **`%APPDATA%\godot` already exists.** That is the case when the ZIP version
+  of this game, the Godot editor or another Godot game has run on the PC. The
+  Store version then reads and writes the normal
+  `%APPDATA%\godot\app_userdata\QuietByte Billiards` folder. Saves from the ZIP
+  version carry over, and the data stays behind after an uninstall.
 
 In both cases settings, championship saves and the profile persist across
 launches and updates. The redirection only applies when the game is started
@@ -101,10 +104,12 @@ The game has no update check in any build. The Store delivers updates.
 ## What CI checks
 
 `tools/test-msix-install.ps1` signs throwaway copies of the package with a
-self-signed certificate made on the runner, installs one, plays a short LAN
-match between two installed instances over loopback, checks that settings land
-in the package-private folder and that nothing changes in the install folder,
-then installs a higher version over it and checks the data is still there.
+self-signed certificate made on the runner and installs one. It starts two
+installed instances inside the package context and plays a short LAN match
+between them over loopback, checks that the game data lands in the
+package-private folder on a clean profile and that nothing changes in the
+install folder, relaunches, then installs a higher version over it and checks
+the data is still there. The uploaded artifact itself is never signed.
 
 Not covered by CI: a windowed launch on real graphics hardware, sound, a
 controller, two physical PCs, and Store certification itself.
