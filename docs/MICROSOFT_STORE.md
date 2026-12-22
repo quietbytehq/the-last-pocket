@@ -53,11 +53,23 @@ The game writes only to its user-data folder
 `lan.cfg`, `top_ten.json`, `profile\` and `saves\tournament-NN.save`. It writes
 nothing beside its executable.
 
-Inside the MSIX package Windows redirects that folder to
-`%LOCALAPPDATA%\Packages\<package family>\LocalCache\Roaming\godot\app_userdata\QuietByte Billiards`.
-Data there is kept across launches and Store updates, and removed when the
-game is uninstalled. Saves from the ZIP version are not moved into the Store
-version automatically.
+Where that folder really lives depends on what was on the PC first. Both
+cases were observed in CI on Windows 10.0.26100:
+
+- **No earlier data (a fresh PC).** Windows redirects the folder into the
+  package:
+  `%LOCALAPPDATA%\Packages\<package family>\LocalCache\Roaming\godot\app_userdata\QuietByte Billiards`.
+  Data there is kept across launches and updates, and Windows removes it when
+  the game is uninstalled.
+- **The ZIP version was played on that PC before.** Its folder already exists
+  in the normal `%APPDATA%` location, and the Store version reads and writes
+  that same folder. Existing saves and settings carry over, and they stay
+  behind after an uninstall.
+
+In both cases settings, championship saves and the profile persist across
+launches and updates. The redirection only applies when the game is started
+as the installed app (Start menu, tile); running the installed `.exe` by its
+file path bypasses it.
 
 One difference from the ZIP build: the ZIP lets players drop their own MP3
 files into the `audio` folder beside the executable. A Store install is

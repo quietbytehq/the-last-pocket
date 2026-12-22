@@ -78,6 +78,7 @@ function Invoke-LanMatch([string]$family, [string]$exe, [string]$label) {
   return $total
 }
 
+$realBackup = $null
 try {
   $before = Get-AppxPackage -Name $identity
   if ($before) { throw "Package already installed on this machine; refusing to touch it" }
@@ -108,6 +109,17 @@ try {
   Note "AppData probe from inside the package: package-private copy $probePrivate | normal roaming copy $probeReal"
   Remove-Item (Join-Path $env:APPDATA $probeName) -Recurse -Force -ErrorAction SilentlyContinue
 
+  # Fresh-PC case: on the CI runner, earlier steps ran the game from source and left an
+  # unpackaged data folder. Set it aside (restored afterwards) so the installed game
+  # creates its folder from nothing. Never done outside CI: a real player's saves stay put.
+  if ($env:GITHUB_ACTIONS -eq "true" -and (Test-Path $real)) {
+    $realBackup = "$real.ci-backup"
+    if (Test-Path $realBackup) { Remove-Item $realBackup -Recurse -Force }
+    Rename-Item $real $realBackup
+  }
+  $fresh = !(Test-Path $real)
+  Note "Unpackaged data folder present before the first packaged launch: $(!$fresh)"
+
   $filesBefore = @(Get-ChildItem $installed.InstallLocation -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)" })
   $started = Get-Date
   $checks = Invoke-LanMatch $family $exe "first"
@@ -121,6 +133,8 @@ try {
   $where = if ($dataDir -eq $virtual) { "package-private folder (redirected by MSIX)" } else { "normal roaming folder (not redirected in this session)" }
   Note "Game data location observed: $where"
   Note "Path: $dataDir"
+  if ($fresh -and $dataDir -ne $virtual) { throw "With no earlier data folder, the packaged game should use the package-private folder" }
+  if ($fresh -and (Test-Path $real)) { throw "The packaged game created the unpackaged data folder" }
   $filesAfter = @(Get-ChildItem $installed.InstallLocation -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)" })
   $changed = @(Compare-Object $filesBefore $filesAfter)
   Note "Files added or changed beside the executable during play: $($changed.Count)"
@@ -150,6 +164,9 @@ try {
   Note "RESULT: install, LAN host/join, saved data across relaunch and update all passed (headless, loopback, one machine)"
 }
 finally {
+  if ($realBackup -and (Test-Path $realBackup)) {
+    if (Test-Path $real) { Write-Warning "Left $realBackup in place because $real exists" } else { Rename-Item $realBackup $real }
+  }
   Get-AppxPackage -Name $identity | Remove-AppxPackage -ErrorAction SilentlyContinue
   if ($trusted) { Remove-Item "Cert:\LocalMachine\TrustedPeople\$($trusted.Thumbprint)" -ErrorAction SilentlyContinue }
   Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)" -ErrorAction SilentlyContinue
