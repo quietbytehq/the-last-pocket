@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Microsoft Store (MSIX) manifest for The Last Pocket.
+  Identity values come from Partner Center and must not be edited.
+  Version is a placeholder: tools/build-msix.ps1 writes <game version>.0.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+  <Identity
+    Name="QuietByteHQ.TheLastPocket"
+    Publisher="CN=68A22DCF-856A-47F9-BCC7-AE6402326712"
+    Version="0.0.0.0"
+    ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>The Last Pocket</DisplayName>
+    <PublisherDisplayName>QuietByteHQ</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+  <Applications>
+    <Application Id="TheLastPocket" Executable="TheLastPocket.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="The Last Pocket"
+        Description="Pool, snooker and carom with a 48-rival championship and two-PC LAN play."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <!-- Optional global scoreboard: one HTTPS POST to lastpocket.quietbytehq.uk when the player chooses to share a score. -->
+    <Capability Name="internetClient" />
+    <!-- LAN play: hosts and joins two-PC matches (ENet UDP) and broadcasts/receives table discovery on the local network. -->
+    <Capability Name="privateNetworkClientServer" />
+    <!-- Classic Win32 desktop game (Godot export). -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
