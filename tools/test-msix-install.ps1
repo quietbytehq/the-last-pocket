@@ -47,27 +47,32 @@ function Get-FreeUdpPort {
   try { return $socket.Client.LocalEndPoint.Port } finally { $socket.Close() }
 }
 
-# Starts an installed host and guest instance and waits for both to finish a short LAN match.
-function Invoke-LanMatch([string]$exe, [string]$label) {
+# Starts an installed host and guest inside the package context (the way a
+# Start-menu launch runs them) and waits for both to finish a short LAN match.
+# Starting the exe by path would run it outside the package, without the
+# package-private AppData folder, so that is deliberately not used here.
+function Invoke-LanMatch([string]$family, [string]$exe, [string]$label) {
   $folder = Join-Path $work "lan-$label"
   New-Item -ItemType Directory -Force $folder | Out-Null
   $port = Get-FreeUdpPort
   if ($port -gt 65000) { $port = 28772 }
-  $processes = @{}
   foreach ($role in "host", "guest") {
-    $processes[$role] = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru `
-      -ArgumentList "--headless", "--", "--lan-smoke-$role=$port", "--lan-smoke-folder=$folder" `
-      -RedirectStandardOutput (Join-Path $folder "$role.log") -RedirectStandardError (Join-Path $folder "$role.err")
-    $null = $processes[$role].Handle
+    $log = Join-Path $folder "$role.log"
+    Invoke-CommandInDesktopPackage -PackageFamilyName $family -AppId "TheLastPocket" -Command $exe `
+      -Args "--headless --log-file `"$log`" -- --lan-smoke-$role=$port --lan-smoke-folder=$folder"
   }
+  $deadline = (Get-Date).AddSeconds(75)
+  while ((Get-Date) -lt $deadline -and !((Test-Path (Join-Path $folder "host-report")) -and (Test-Path (Join-Path $folder "guest-report")))) { Start-Sleep -Milliseconds 300 }
+  $exitDeadline = (Get-Date).AddSeconds(20)
+  while ((Get-Date) -lt $exitDeadline -and (Get-Process -Name "TheLastPocket" -ErrorAction SilentlyContinue)) { Start-Sleep -Milliseconds 300 }
+  Get-Process -Name "TheLastPocket" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   $total = 0
   foreach ($role in "host", "guest") {
-    if (!$processes[$role].WaitForExit(70000)) { $processes.Values | ForEach-Object { if (!$_.HasExited) { $_.Kill() } }; Get-Content (Join-Path $folder "$role.log") -Tail 40; throw "Installed $role timed out ($label)" }
-    $processes[$role].Refresh()
-    $log = Get-Content (Join-Path $folder "$role.log") -Raw
-    Write-Output "--- installed $role ($label) ---"; Write-Output $log
+    $log = if (Test-Path (Join-Path $folder "$role.log")) { Get-Content (Join-Path $folder "$role.log") -Raw } else { "" }
+    Write-Host "--- installed $role ($label) ---"; Write-Host $log
+    if (!(Test-Path (Join-Path $folder "$role-report"))) { throw "Installed $role produced no report ($label)" }
     $report = Get-Content (Join-Path $folder "$role-report") -Raw | ConvertFrom-Json
-    if ($processes[$role].ExitCode -ne 0 -or $report.failures -ne 0 -or $log -match 'SCRIPT ERROR|Parse Error|Compile Error') { throw "Installed $role failed ($label): exit $($processes[$role].ExitCode), failures $($report.failures)" }
+    if ($report.failures -ne 0 -or $log -match 'SCRIPT ERROR|Parse Error|Compile Error') { throw "Installed $role failed ($label): failures $($report.failures)" }
     $total += $report.checks
   }
   return $total
@@ -95,7 +100,7 @@ try {
   $realBefore = Get-RealState
 
   $filesBefore = @(Get-ChildItem $installed.InstallLocation -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)" })
-  $checks = Invoke-LanMatch $exe "first"
+  $checks = Invoke-LanMatch $family $exe "first"
   Note "LAN host/join between two installed instances: $checks checks, 0 failures"
 
   $virtualFile = Join-Path $virtual "lan.cfg"
@@ -110,7 +115,7 @@ try {
   if ($changed.Count -ne 0) { $changed | Format-Table | Out-String | Write-Output; throw "The installed game changed files in its install folder" }
 
   # Second launch must read what the first one wrote.
-  $checks = Invoke-LanMatch $exe "relaunch"
+  $checks = Invoke-LanMatch $family $exe "relaunch"
   if (!(Test-Path $virtualFile)) { throw "Settings lost between launches" }
   Note "Second launch: $checks LAN checks passed; settings file still present"
   $marker = Join-Path $virtual "saves"
@@ -128,7 +133,7 @@ try {
   Note "Updated in place from $($installed.Version) to $($updated.Version)"
   if (!(Test-Path $virtualFile) -or !(Test-Path $markerFile) -or (Get-Content $markerFile -Raw).Trim() -ne "kept across update") { throw "Game data did not survive the update" }
   Note "After update: lan.cfg present ($(Test-Path $virtualFile)), saves folder marker present ($(Test-Path $markerFile))"
-  $checks = Invoke-LanMatch (Join-Path $updated.InstallLocation "TheLastPocket.exe") "updated"
+  $checks = Invoke-LanMatch $updated.PackageFamilyName (Join-Path $updated.InstallLocation "TheLastPocket.exe") "updated"
   Note "Updated package: $checks LAN checks passed"
   Note "RESULT: install, LAN host/join, package-private data and update persistence all passed (headless, loopback, one machine)"
 }
