@@ -13,7 +13,7 @@
   IgnorableNamespaces="uap rescap">
   <Identity
     Name="QuietByteHQ.LastPocket"
-    Publisher="CN=0C2E3B3A-6B61-47C1-BC6A-1B5F1B2C4E2F"
+    Publisher="CN=68A22DCF-856A-47F9-BCC7-AE6402326712"
     Version="0.0.0.0"
     ProcessorArchitecture="x64" />
   <Properties>

@@ -31,7 +31,7 @@ func _initialize():
   elif parser.get_node_type()==XMLParser.NODE_TEXT and not parser.get_node_data().strip_edges().is_empty():
    texts[element]=parser.get_node_data().strip_edges()
  check(identity.get("Name")=="QuietByteHQ.LastPocket","Identity name matches Partner Center")
- check(identity.get("Publisher")=="CN=0C2E3B3A-6B61-47C1-BC6A-1B5F1B2C4E2F","Identity publisher matches Partner Center")
+ check(identity.get("Publisher")=="CN=68A22DCF-856A-47F9-BCC7-AE6402326712","Identity publisher matches Partner Center")
  check(identity.get("ProcessorArchitecture")=="x64","Package is x64 like the Windows export")
  check(identity.get("Version")=="0.0.0.0","Template keeps the version placeholder the build script replaces")
  check(texts.get("DisplayName")=="Last Pocket","Package display name matches the reserved Store game name")

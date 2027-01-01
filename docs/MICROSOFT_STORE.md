@@ -31,7 +31,7 @@ created as game products, so the identity changed in January 2027:
 | Field | Value |
 | --- | --- |
 | Identity Name | `QuietByteHQ.LastPocket` |
-| Identity Publisher | `CN=0C2E3B3A-6B61-47C1-BC6A-1B5F1B2C4E2F` |
+| Identity Publisher | `CN=68A22DCF-856A-47F9-BCC7-AE6402326712` |
 | DisplayName | `Last Pocket` |
 | PublisherDisplayName | `QuietByteHQ` |
 
