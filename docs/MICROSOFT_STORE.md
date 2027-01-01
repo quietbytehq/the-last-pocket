@@ -23,13 +23,20 @@ Godot 4, and the MSIX Packaging Tool is interactive.
 
 ## Identity and version
 
-Identity values come from Partner Center and must not be edited:
+Identity values come from the Partner Center **game** product "Last Pocket"
+(Store ID 9NWBK42QG8V3) and must not be edited. An earlier submission as an app
+product was rejected under Store policy 10.1.21, which requires games to be
+created as game products, so the identity changed in January 2027:
 
 | Field | Value |
 | --- | --- |
-| Identity Name | `QuietByteHQ.TheLastPocket` |
-| Identity Publisher | `CN=68A22DCF-856A-47F9-BCC7-AE6402326712` |
+| Identity Name | `QuietByteHQ.LastPocket` |
+| Identity Publisher | `CN=0C2E3B3A-6B61-47C1-BC6A-1B5F1B2C4E2F` |
+| DisplayName | `Last Pocket` |
 | PublisherDisplayName | `QuietByteHQ` |
+
+The Start-menu and tile name (`uap:VisualElements`) stays `The Last Pocket`,
+the title shown in the game.
 
 The package version is the game version plus `.0` (game `0.8.2` becomes
 `0.8.2.0`), read from `project.godot` at build time. The version shown in the
@@ -60,7 +67,7 @@ does not already exist. Both cases were observed in CI on Windows 10.0.26100
 
 - **No `%APPDATA%\godot` folder yet (a fresh PC).** Windows redirects the data
   into the package:
-  `%LOCALAPPDATA%\Packages\QuietByteHQ.TheLastPocket_<id>\LocalCache\Roaming\godot\app_userdata\QuietByte Billiards`.
+  `%LOCALAPPDATA%\Packages\QuietByteHQ.LastPocket_<id>\LocalCache\Roaming\godot\app_userdata\QuietByte Billiards`.
   It is kept across launches and updates, and Windows removes it when the game
   is uninstalled.
 - **`%APPDATA%\godot` already exists.** That is the case when the ZIP version

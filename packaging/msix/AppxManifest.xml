@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Microsoft Store (MSIX) manifest for The Last Pocket.
-  Identity values come from Partner Center and must not be edited.
+  Identity values and the package DisplayName come from the Partner Center game
+  product "Last Pocket" and must not be edited. The Start-menu name below
+  (uap:VisualElements) stays "The Last Pocket", the title shown in the game.
   Version is a placeholder: tools/build-msix.ps1 writes <game version>.0.
 -->
 <Package
@@ -10,12 +12,12 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap rescap">
   <Identity
-    Name="QuietByteHQ.TheLastPocket"
-    Publisher="CN=68A22DCF-856A-47F9-BCC7-AE6402326712"
+    Name="QuietByteHQ.LastPocket"
+    Publisher="CN=0C2E3B3A-6B61-47C1-BC6A-1B5F1B2C4E2F"
     Version="0.0.0.0"
     ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>The Last Pocket</DisplayName>
+    <DisplayName>Last Pocket</DisplayName>
     <PublisherDisplayName>QuietByteHQ</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>

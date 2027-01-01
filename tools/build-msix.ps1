@@ -51,6 +51,29 @@ $package = Join-Path (Resolve-Path $OutDir) "TheLastPocket-$PackageVersion-x64.m
 & "$bin\makeappx.exe" pack /d (Resolve-Path $layout) /p $package /o
 if ($LASTEXITCODE -ne 0) { throw "makeappx pack failed ($LASTEXITCODE)" }
 
+# Read the manifest back out of the packed file and compare it with the template.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$archive = [IO.Compression.ZipFile]::OpenRead($package)
+try {
+  $reader = [IO.StreamReader]::new($archive.GetEntry("AppxManifest.xml").Open())
+  try { [xml]$packed = $reader.ReadToEnd() } finally { $reader.Dispose() }
+} finally { $archive.Dispose() }
+[xml]$template = $manifest
+$packedCapabilities = @($packed.Package.Capabilities.ChildNodes | Where-Object { $_.NodeType -eq "Element" } | ForEach-Object { $_.GetAttribute("Name") }) -join ", "
+Write-Output "Packed Identity Name: $($packed.Package.Identity.Name)"
+Write-Output "Packed Identity Publisher: $($packed.Package.Identity.Publisher)"
+Write-Output "Packed Identity Version: $($packed.Package.Identity.Version)"
+Write-Output "Packed DisplayName: $($packed.Package.Properties.DisplayName)"
+Write-Output "Packed PublisherDisplayName: $($packed.Package.Properties.PublisherDisplayName)"
+Write-Output "Packed Capabilities: $packedCapabilities"
+if ($packed.Package.Identity.Name -cne $template.Package.Identity.Name -or
+    $packed.Package.Identity.Publisher -cne $template.Package.Identity.Publisher -or
+    $packed.Package.Identity.Version -cne $PackageVersion -or
+    $packed.Package.Properties.DisplayName -cne $template.Package.Properties.DisplayName -or
+    $packed.Package.Properties.PublisherDisplayName -cne $template.Package.Properties.PublisherDisplayName) {
+  throw "The packed manifest does not match packaging/msix/AppxManifest.xml"
+}
+
 $item = Get-Item $package
 $hash = (Get-FileHash $package -Algorithm SHA256).Hash.ToLower()
 Write-Output "Package: $($item.Name)"

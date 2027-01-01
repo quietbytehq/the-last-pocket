@@ -10,8 +10,8 @@ param(
 )
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path -Parent $PSScriptRoot)
-$identity = "QuietByteHQ.TheLastPocket"
-$publisher = "CN=68A22DCF-856A-47F9-BCC7-AE6402326712"
+$identity = "QuietByteHQ.LastPocket"
+$publisher = "CN=0C2E3B3A-6B61-47C1-BC6A-1B5F1B2C4E2F"
 $dataTail = "godot\app_userdata\QuietByte Billiards"
 $tempRoot = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
 $work = Join-Path $tempRoot "msix-install-test"
